@@ -1,0 +1,226 @@
+{% extends "website_magazin/baza.html" %}
+{% load static %}
+
+{% block continut %}
+
+<!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Afisarea tuturor produselor -->
+
+{% comment %} <h2>Produsele noastre</h2> {% endcomment %}
+<!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Afisarea numelui si descrierii categoriei -->
+{% comment %} {% if categorie %}
+    <h2>{{ categorie.nume }}</h2>
+    <p>{{ categorie.descriere }}</p>
+{% else %}
+    <h2>Produsele noastre</h2>
+{% endif %} {% endcomment %}
+
+{% if categorie %}
+    <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 10: Afisarea culorii si iconitei pe pagina categoriei -->
+    <h2>
+        <span style="color: {{ categorie.culoare }};">
+            <i class="fa-solid {{ categorie.sigla }}"></i>
+            {{ categorie.nume }}
+        </span>
+    </h2>
+    <p>{{ categorie.descriere }}</p>
+{% else %}
+    <h2>Produsele noastre</h2>
+{% endif %}
+
+<!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 5: Afisarea si eliminarea tagurilor active -->
+{% if taguri_active %}
+    <div class="taguri-active">
+        <p>Taguri active:</p>
+
+        {% for tag_activ in taguri_active %}
+            {% comment %} <form method="get" action="{% url 'produse' %}"> {% endcomment %}
+            <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Pastrarea categoriei curente la eliminarea tagurilor -->
+            <form method="get">
+
+                {% for alt_tag in taguri_active %}
+                    {% if alt_tag != tag_activ %}
+                        <input type="hidden" name="tag" value="{{ alt_tag }}">
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Pastrarea parametrilor de sortare -->
+                {% if sort and coloana %}
+                    <input type="hidden" name="sort" value="{{ sort }}">
+                    <input type="hidden" name="coloana" value="{{ coloana }}">
+                {% endif %}
+
+                <button type="submit" class="tag-activ">
+                    {{ tag_activ }} x
+                </button>
+            </form>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% comment %} <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Afisarea numarului paginii deasupra produselor -->
+<div class="paginare">
+    <span>Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}</span>
+</div> {% endcomment %}
+
+{% comment %} <div class="paginare">
+
+    <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Link catre pagina anterioara cu pastrarea filtrelor si sortarii -->
+    {% if pagina.has_previous %}
+        <a href="{% url 'produse' %}?pagina={{ pagina.previous_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
+            « Anterior
+        </a>
+    {% endif %}
+
+    <span>Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}</span>
+
+    <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Link catre pagina urmatoare cu pastrarea filtrelor si sortarii -->
+    {% if pagina.has_next %}
+        <a href="{% url 'produse' %}?pagina={{ pagina.next_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
+            Urmator »
+        </a>
+    {% endif %}
+
+</div> {% endcomment %}
+
+<!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Pastrarea categoriei curente la paginare -->
+<div class="paginare">
+
+    <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Link catre pagina anterioara cu pastrarea filtrelor si sortarii -->
+    {% if pagina.has_previous %}
+        <a href="?pagina={{ pagina.previous_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
+            « Anterior
+        </a>
+    {% endif %}
+
+    <span>Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}</span>
+
+    <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Link catre pagina urmatoare cu pastrarea filtrelor si sortarii -->
+    {% if pagina.has_next %}
+        <a href="?pagina={{ pagina.next_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
+            Urmator »
+        </a>
+    {% endif %}
+
+</div>
+
+<!-- Afisarea intervalului si a numarului total de produse -->
+{% if pagina.paginator.count > 0 %}
+    <p class="interval-produse">
+        Se afiseaza produsele intre {{ pagina.start_index }} si {{ pagina.end_index }} din {{ pagina.paginator.count }} produse.
+    </p>
+{% else %}
+    <p class="interval-produse">
+        Nu exista produse de afisat (0 produse).
+    </p>
+{% endif %}
+
+<div class="lista-produse">
+
+    {% for produs in produse %}
+
+        <article class="produs">
+            <!-- <h3>{{ produs.nume }}</h3> -->
+            <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 2: Link catre pagina individuala a produsului -->
+            <h3>
+                <a href="{{ produs.get_absolute_url }}">{{ produs.nume }}</a>
+            </h3>
+            <!-- Afisarea imaginii produsului sau a imaginii default -->
+            {% if produs.imagine %}
+                <img src="{{ produs.imagine.url }}" alt="{{ produs.nume }}" class="imagine-produs">
+            {% else %}
+                <img src="{% static 'website_magazin/imagini/no_image.jpg' %}" alt="Imagine indisponibila" class="imagine-produs">
+        {% endif %}
+
+            {% comment %} <p>Categorie: {{ produs.categorie.nume }}</p> {% endcomment %}
+            <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 9: Afisarea culorii si iconitei categoriei produsului -->
+            {% comment %} <p>Categorie:
+                <span style="color: {{ produs.categorie.culoare }};">
+                    <i class="fa-solid {{ produs.categorie.sigla }}"></i>
+                    {{ produs.categorie.nume }}
+                </span>
+            </p> {% endcomment %}
+            <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 10: Link catre pagina proprie a categoriei -->
+            <p>Categorie:
+                <a href="{% url 'categorii' produs.categorie.nume %}">
+                    <span style="color: {{ produs.categorie.culoare }};">
+                        <i class="fa-solid {{ produs.categorie.sigla }}"></i>
+                        {{ produs.categorie.nume }}
+                    </span>
+                </a>
+            </p>
+
+            <p>Brand: {{ produs.brand.nume }}</p>
+            <p>Pret: {{ produs.pret }} lei</p>
+            <p>Culoare: {{ produs.culoare }}</p>
+            <p>Marimi: {{ produs.marimi_disponibile|join:", " }}</p>
+            <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Stoc limitat -->
+            {% if produs.stoc == 0 %}
+                <p class="stoc-limitat">Stoc epuizat</p>
+            {% elif produs.stoc < STOC_MIN %}
+                <p class="stoc-limitat">Stoc limitat: {{ produs.stoc }} bucati</p>
+            {% endif %}
+        <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Afisarea tagurilor produsului -->
+        <p>Taguri:
+            {% for tag in produs.taguri %}
+                <!-- <a href="{% url 'produse' %}?tag={{ tag }}">{{ tag }}</a> -->
+                <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 5: Pastrarea tagurilor active si a parametrilor de sortare fara duplicare -->
+                {% comment %} <a href="{% url 'produse' %}?tag={{ tag }}{% for tag_activ in taguri_active %}{% if tag_activ != tag %}&amp;tag={{ tag_activ }}{% endif %}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">{{ tag }}</a> {% endcomment %}
+            <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Pastrarea categoriei curente la adaugarea tagurilor -->
+            <a href="?tag={{ tag }}{% for tag_activ in taguri_active %}{% if tag_activ != tag %}&amp;tag={{ tag_activ }}{% endif %}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">{{ tag }}</a>
+            {% empty %}
+                Nu exista taguri.
+            {% endfor %}
+        </p>
+        </article>
+
+    {% endfor %}
+
+</div>
+
+{% comment %} <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Afisarea numarului paginii sub produse -->
+<div class="paginare">
+    <span>Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}</span>
+</div> {% endcomment %}
+
+{% comment %} <div class="paginare">
+
+    <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Link catre pagina anterioara cu pastrarea filtrelor si sortarii -->
+    {% if pagina.has_previous %}
+        <a href="{% url 'produse' %}?pagina={{ pagina.previous_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
+            « Anterior
+        </a>
+    {% endif %}
+
+    <span>Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}</span>
+
+    <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Link catre pagina urmatoare cu pastrarea filtrelor si sortarii -->
+    {% if pagina.has_next %}
+        <a href="{% url 'produse' %}?pagina={{ pagina.next_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
+            Urmator »
+        </a>
+    {% endif %}
+
+</div> {% endcomment %}
+
+<!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Pastrarea categoriei curente la paginare -->
+<div class="paginare">
+
+    <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Link catre pagina anterioara cu pastrarea filtrelor si sortarii -->
+    {% if pagina.has_previous %}
+        <a href="?pagina={{ pagina.previous_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
+            « Anterior
+        </a>
+    {% endif %}
+
+    <span>Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}</span>
+
+    <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Link catre pagina urmatoare cu pastrarea filtrelor si sortarii -->
+    {% if pagina.has_next %}
+        <a href="?pagina={{ pagina.next_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
+            Urmator »
+        </a>
+    {% endif %}
+
+</div>
+
+{% endblock %}

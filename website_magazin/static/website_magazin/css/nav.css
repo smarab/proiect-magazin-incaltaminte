@@ -110,3 +110,100 @@ footer p {
         padding: 15px;
     }
 }
+
+/* LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Stilizarea imaginilor produselor */
+.imagine-produs {
+    width: 250px;
+    max-width: 100%;
+    height: 200px;
+    object-fit: contain;
+}
+
+/* Grid */
+.lista-produse {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding: 20px;
+}
+
+/* Chenare */
+.produs {
+    border: 1px solid #cccccc;
+    border-radius: 10px;
+    padding: 20px;
+    background-color: white;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Stoc limitat */
+.stoc-limitat {
+    color: red;
+    font-weight: bold;
+}
+
+/* LABORATORUL 4 - TASK QUERYSETS, CERINTA 5: Afisarea tagurilor active pe acelasi rand */
+.taguri-active {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+}
+
+/* LABORATORUL 4 - TASK QUERYSETS, CERINTA 5: Eliminarea marginilor formularelor */
+.taguri-active form {
+    margin: 0;
+}
+
+/* LABORATORUL 4 - TASK QUERYSETS, CERINTA 5: Stilizarea butoanelor pentru tagurile active */
+.tag-activ {
+    background-color: #eeeeee;
+    color: #333333;
+    border: 1px solid #cccccc;
+    border-radius: 15px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+/* LABORATORUL 4 - TASK QUERYSETS, CERINTA 5: Hover la trecerea cursorului */
+.tag-activ:hover {
+    background-color: #dddddd;
+}
+
+/* LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Pozitionarea elementelor de paginare */
+.paginare {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+}
+
+/* LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Evidentierea numarului paginii */
+.paginare span {
+    font-weight: bold;
+}
+
+/* LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Stilizarea linkurilor de navigare */
+.paginare a {
+    background-color: #eeeeee;
+    color: #333333;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    padding: 8px 12px;
+    text-decoration: none;
+}
+
+/* LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Evidentierea linkurilor la trecerea cursorului */
+.paginare a:hover {
+    background-color: #dddddd;
+}
+
+/* LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Stilizarea textului cu intervalul produselor */
+.interval-produse {
+    text-align: center;
+    color: #333333;
+    margin: 10px 0;
+}

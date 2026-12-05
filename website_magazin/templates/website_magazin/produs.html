@@ -1,0 +1,122 @@
+{% extends "website_magazin/baza.html" %}
+{% load static %}
+
+{% block continut %}
+
+<!-- Pagina individuala a produsului -->
+
+<h2>{{ produs.nume }}</h2>
+
+<!-- Imagine produs -->
+{% if produs.imagine %}
+    <img src="{{ produs.imagine.url }}" alt="{{ produs.nume }}" class="imagine-produs">
+{% else %}
+    <img src="{% static 'website_magazin/imagini/no_image.jpg' %}" alt="Imagine indisponibila" class="imagine-produs">
+{% endif %}
+
+<!-- Detalii produs -->
+<p>Identificator: {{ produs.id_produs }}</p>
+<p>Descriere: {{ produs.descriere }}</p>
+<p>Pret: {{ produs.pret }} lei</p>
+<p>Marimi: {{ produs.marimi_disponibile|join:", " }}</p>
+<p>Culoare: {{ produs.culoare }}</p>
+<p>Tip inchidere: {{ produs.tip_inchidere }}</p>
+
+<p>Impermeabil:
+    {% if produs.impermeabil %}
+        Da
+    {% else %}
+        Nu
+    {% endif %}
+</p>
+
+<p>Data lansarii: {{ produs.data_lansare|date:"d.m.Y"|default:"Nespecificata" }}</p>
+<p>Stoc: {{ produs.stoc }}</p>
+<!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Stoc limitat sau epuizat -->
+{% if produs.stoc == 0 %}
+    <p class="stoc-limitat">Stoc epuizat</p>
+{% elif produs.stoc < STOC_MIN %}
+    <p class="stoc-limitat">Stoc limitat: {{ produs.stoc }} bucati</p>
+{% endif %}
+<p>Data adaugarii: {{ produs.data_adaugare|date:"d.m.Y H:i" }}</p>
+
+<!-- Relatii ForeignKey -->
+<p>Brand: {{ produs.brand.nume }}</p>
+{% comment %} <p>Categorie: {{ produs.categorie.nume }}</p> {% endcomment %}
+{% comment %} <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 9: Afisarea culorii si iconitei categoriei in pagina individuala -->
+<p>Categorie:
+    <span style="color: {{ produs.categorie.culoare }};">
+        <i class="fa-solid {{ produs.categorie.sigla }}"></i>
+        {{ produs.categorie.nume }}
+    </span>
+</p> {% endcomment %}
+
+<!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 10: Link catre pagina proprie a categoriei -->
+<p>Categorie:
+    <a href="{% url 'categorii' produs.categorie.nume %}">
+        <span style="color: {{ produs.categorie.culoare }};">
+            <i class="fa-solid {{ produs.categorie.sigla }}"></i>
+            {{ produs.categorie.nume }}
+        </span>
+    </a>
+</p>
+
+<p>Colectie: {{ produs.colectie.nume|default:"Nespecificata" }}</p>
+
+<!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Afisarea tagurilor produsului -->
+<p>Taguri:
+    {% for tag in produs.taguri %}
+        <a href="{% url 'produse' %}?tag={{ tag }}">{{ tag }}</a>
+    {% empty %}
+        Nu exista taguri.
+    {% endfor %}
+</p>
+
+<!-- Relatie ManyToManyField -->
+<h3>Materiale</h3>
+
+<ul>
+    {% for material in produs.materiale.all %}
+        <li>{{ material.nume }}</li>
+    {% empty %}
+        <li>Nu exista materiale specificate.</li>
+    {% endfor %}
+</ul>
+
+<!-- Relatie inversa ForeignKey -->
+<h3>Instructiuni de intretinere</h3>
+
+<ul>
+    {% for instructiune in produs.instructiuni_intretinere.all %}
+        <li>{{ instructiune.tip_intretinere }}: {{ instructiune.descriere }}</li>
+    {% empty %}
+        <li>Nu exista instructiuni de intretinere.</li>
+    {% endfor %}
+</ul>
+
+<!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 2: Produse din aceeasi categorie -->
+<h2>Produse din aceeași categorie</h2>
+
+<div class="lista-produse">
+    {% for similar in produse_similare %}
+        <article class="produs">
+
+            <a href="{{ similar.get_absolute_url }}">
+                <h3>{{ similar.nume }}</h3>
+
+                {% if similar.imagine %}
+                    <img src="{{ similar.imagine.url }}" alt="{{ similar.nume }}" class="imagine-produs">
+                {% else %}
+                    <img src="{% static 'website_magazin/imagini/no_image.jpg' %}" alt="Imagine indisponibila" class="imagine-produs">
+                {% endif %}
+
+                <p>Pret: {{ similar.pret }} lei</p>
+            </a>
+
+        </article>
+    {% empty %}
+        <p>Nu exista alte produse din aceasta categorie.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

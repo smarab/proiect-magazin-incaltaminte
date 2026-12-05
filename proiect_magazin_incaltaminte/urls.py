@@ -17,9 +17,17 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
+# LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Importuri pentru fisierele media
+from django.conf import settings
+from django.conf.urls.static import static
+
 
 # LABORATORUL 1 - CERINTA 2: Rutele proiectului
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('website_magazin.urls')),
 ]
+
+# LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Servirea fisierelor media
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

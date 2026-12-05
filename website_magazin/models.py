@@ -1,7 +1,8 @@
 from django.db import models
 from django.contrib.postgres.fields import ArrayField
 from django.utils import timezone
-
+# LABORATORUL 4 - TASK QUERYSETS, CERINTA 2: Generarea URL produselor
+from django.urls import reverse
 
 # LAB 3 - TASK 1
 # MODEL 1: CATEGORIE
@@ -330,6 +331,13 @@ class Produs(models.Model):
         blank=True
     )
 
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Tagurile produsului
+    taguri = ArrayField(
+        models.CharField(max_length=50, blank=True),
+        default=list,
+        blank=True
+    )
+
     culoare = models.CharField(
         max_length=50
     )
@@ -412,6 +420,9 @@ class Produs(models.Model):
     def __str__(self):
         return self.nume
 
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 2: URL individual al produsului
+    def get_absolute_url(self):
+        return reverse("detalii_produs", kwargs={"id_produs": self.id_produs})
 
 # LAB 3 - TASK 1 - PROGRES DUPA PRODUS (5/6 modele)
 # 1. 5/5 campuri cu NULL

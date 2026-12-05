@@ -11,11 +11,13 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+from dotenv import load_dotenv
 # LABORATORUL 3 - TASK 2
 import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
@@ -61,7 +63,8 @@ ROOT_URLCONF = 'proiect_magazin_incaltaminte.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        # LABORATORUL 4 - TASK ADMIN, CERINTA 9: Director template-uri personalizate
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -129,7 +132,9 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
-
+# LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Configurarea fisierelor media
+MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_URL = '/media/'
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
@@ -149,3 +154,9 @@ DATE_FIRMA = {
     "email": "komfortschuhe@gmail.com",
     "program": "Luni - Vineri, 09:00 - 18:00"
 }
+
+# LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Stoc limitat
+STOC_MIN = 5
+
+# LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Numarul implicit de produse afisate pe pagina
+PROD_PER_PAG = 10

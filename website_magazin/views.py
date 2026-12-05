@@ -6,6 +6,18 @@ from datetime import datetime
 # LABORATORUL 1 - CERINTA 6: Parsare URL
 from urllib.parse import urlparse
 
+# LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Importarea modelului Produs
+from .models import Produs
+
+# LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Accesarea setarilor proiectului
+from django.conf import settings
+
+# LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Importarea clasei pentru paginare si a exceptiilor
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+
+# LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Importarea modelului Categorie
+from .models import Categorie
+
 # LABORATORUL 1 - CERINTA 7: Liste mutate din cerinta 3
 zile = ["Luni", "Marti", "Miercuri", "Joi", "Vineri", "Sambata", "Duminica"]
 luni = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"]
@@ -392,3 +404,131 @@ def pagina_in_constructie(request):
     # })
     # LABORATORUL 2 - TASK 2, CERINTA 10: Afisarea template-ului in_lucru.html
     return render(request, "website_magazin/in_lucru.html")
+
+# # LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Afisarea tuturor produselor
+# def produse(request):
+# LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Reutilizarea functiei pentru paginile categoriilor
+def produse(request, nume_categorie=None):
+    url = request.build_absolute_uri()
+    ip_client = request.ip_client
+    parametri = request.GET.dict()
+    accesare = Accesare(url, ip_client, parametri)
+    accesari.append(accesare)
+
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 3: Preluarea parametrilor de sortare
+    sort = request.GET.get("sort")
+    coloana = request.GET.get("coloana")
+
+    # Validarea parametrilor
+    coloane_permise = ["nume", "pret", "stoc", "data_adaugare"]
+    if sort not in ["a", "d"]:
+        sort = None
+    if coloana not in coloane_permise:
+        coloana = None
+
+    lista_produse = Produs.objects.all()
+
+    # # LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Identificarea categoriei si filtrarea produselor
+    categorie = None
+    if nume_categorie is not None:
+        categorie = Categorie.objects.get(nume=nume_categorie)
+        lista_produse = lista_produse.filter(categorie=categorie)
+
+    # # LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Filtrarea produselor dupa tagul activ
+    # tag = request.GET.get("tag")
+    # if tag:
+    #     lista_produse = lista_produse.filter(taguri__contains=[tag])
+
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 5: Filtrarea produselor dupa toate tagurile active
+    taguri_active = request.GET.getlist("tag")
+    if taguri_active:
+        lista_produse = lista_produse.filter(taguri__contains=taguri_active)
+
+    # # Sortarea produselor
+    # if coloana is not None:
+    #     if sort == "a":
+    #         lista_produse = lista_produse.order_by(coloana)
+    #     elif sort == "d":
+    #         lista_produse = lista_produse.order_by("-" + coloana)
+
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Asigurarea unei ordini stabile pentru paginare
+    if coloana is not None and sort is not None:
+        if sort == "a":
+            lista_produse = lista_produse.order_by(coloana, "id_produs")
+        elif sort == "d":
+            lista_produse = lista_produse.order_by("-" + coloana, "id_produs")
+    else:
+        lista_produse = lista_produse.order_by("id_produs")
+
+        # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Preluarea numarului paginii
+    nr_pagina = request.GET.get("pagina", 1)
+
+    # Paginarea produselor filtrate si sortate
+    paginator = Paginator(lista_produse, settings.PROD_PER_PAG)
+
+    # Numere invalide
+    try:
+        pagina = paginator.page(nr_pagina)
+    except PageNotAnInteger:
+        pagina = paginator.page(1)
+    except EmptyPage:
+        pagina = paginator.page(1)
+
+    # return render(request, "website_magazin/produse.html", {
+    #     "produse": lista_produse,
+    #     # LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Transmiterea pragului pentru stoc limitat
+    #     "STOC_MIN": settings.STOC_MIN,
+    #     # LABORATORUL 4 - TASK QUERYSETS, CERINTA 5: Transmiterea tagurilor active si pastrarea param
+    #     "taguri_active": taguri_active,
+    #     "sort": sort,
+    #     "coloana": coloana
+    # })
+
+    return render(request, "website_magazin/produse.html", {
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Transmiterea produselor din pagina curenta
+    "produse": pagina.object_list,
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Transmiterea pragului pentru stoc limitat
+    "STOC_MIN": settings.STOC_MIN,
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 5: Transmiterea tagurilor active si pastrarea param
+    "taguri_active": taguri_active,
+    "sort": sort,
+    "coloana": coloana,
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Transmiterea obiectului Page
+    "pagina": pagina,
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Transmiterea categoriei catre template
+    "categorie": categorie
+    })
+
+# LABORATORUL 4 - TASK QUERYSETS, CERINTA 2: Afisarea produsului individual
+def detalii_produs(request, id_produs):
+    url = request.build_absolute_uri()
+    ip_client = request.ip_client
+    parametri = request.GET.dict()
+    accesare = Accesare(url, ip_client, parametri)
+    accesari.append(accesare)
+
+    # produs = Produs.objects.get(id_produs=id_produs)
+    # Produse inexistente
+    try:
+        produs = Produs.objects.get(id_produs=id_produs)
+    except Produs.DoesNotExist:
+        return render(request, "website_magazin/eroare_produs.html", status=404)
+
+    # return render(request, "website_magazin/produs.html", {
+    #     "produs": produs
+
+    # 3 produse din acceasi categorie
+    K = 3
+    produse_similare = Produs.objects.filter(
+        categorie=produs.categorie
+    ).exclude(
+        id_produs=produs.id_produs
+    ).order_by('?')[:K]
+
+    # Transmitem catre template
+    return render(request, "website_magazin/produs.html", {
+        "produs": produs,
+        "produse_similare": produse_similare,
+        # LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Stoc limitat
+        "STOC_MIN": settings.STOC_MIN
+    })

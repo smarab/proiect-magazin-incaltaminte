@@ -9,6 +9,8 @@
     {% comment %} <link rel="stylesheet" href="{% static 'website_magazin/nav.css' %}"> {% endcomment %}
     <!-- LABORATORUL 2 - TASK 2, CERINTA 8: Organizarea fisierelor statice in subfoldere -->
     <link rel="stylesheet" href="{% static 'website_magazin/css/nav.css' %}">
+    <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 9: Integrarea bibliotecii FontAwesome pentru iconitele categoriilor -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
 <body>
@@ -31,6 +33,21 @@
             </li>
 
             <li><a href="{% url 'produse' %}">Produse</a></li>
+            <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 8: Generarea dinamica a meniului de categorii -->
+            <li>
+                <details>
+                    <summary>Categorii</summary>
+                    <ul>
+                        {% for categorie_meniu in categorii_meniu %}
+                            <li>
+                                <a href="{% url 'categorii' categorie_meniu.nume %}">
+                                    {{ categorie_meniu.nume }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+            </details>
+        </li>
 
             <li>
                 <details>

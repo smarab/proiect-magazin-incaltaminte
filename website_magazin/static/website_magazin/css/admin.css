@@ -1,0 +1,66 @@
+/* LABORATORUL 4 - TASK ADMIN, CERINTA 9: Background pagina */
+body {
+    background-color: #f1f5f9;
+}
+
+/* Background meniu lateral */
+#nav-sidebar {
+    background-color: #1e293b;
+}
+
+/* Fundalul celulelor din meniul lateral */
+#nav-sidebar th,
+#nav-sidebar td {
+    background-color: #1e293b;
+}
+
+/* Culoarea linkurilor din meniu */
+#nav-sidebar a {
+    color: #ffffff;
+}
+
+/* Fundalul titlurilor sectiunilor din meniu */
+#nav-sidebar caption {
+    background-color: #334155;
+}
+
+/* Evidentierea modelului accesat */
+#nav-sidebar .current-model th,
+#nav-sidebar .current-model td {
+    background-color: #475569;
+}
+
+/* Background header */
+#header {
+    background-color: #1e293b;
+}
+
+/* Culoarea textului din header */
+#site-name a {
+    color: #ffffff;
+}
+
+/* Pozitionarea siglei langa textul din header */
+.admin-branding {
+    display: flex; /* Afisare pe orizontala */
+    align-items: center; /* Aliniere verticala */
+    gap: 15px; /* Spatiu intre sigla si text */
+}
+
+/* Dimensiunea siglei */
+.admin-logo {
+    width: 60px;
+    height: 60px;
+    object-fit: contain; /* Pastreaza proportiile imaginii */
+}
+
+/* Culoarea randurilor bifate din tabel */
+#changelist table tbody tr.selected {
+    background-color: #d1fae5;
+}
+
+/* Background si culoare text pentru breadcrumbs */
+#container .breadcrumbs {
+    background-color: #475569;
+    color: #ffffff;
+}

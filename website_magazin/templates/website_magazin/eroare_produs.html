@@ -1,0 +1,13 @@
+{% extends "website_magazin/baza.html" %}
+
+{% block continut %}
+
+<!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 2: Pagina de eroare pentru produse inexistente -->
+
+<h2>Eroare 404 - Produs inexistent</h2>
+
+<p>Produsul pe care il cautati nu exista.</p>
+
+<a href="{% url 'produse' %}">Inapoi la lista de produse</a>
+
+{% endblock %}

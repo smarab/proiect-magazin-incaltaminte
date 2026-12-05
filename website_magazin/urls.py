@@ -5,6 +5,8 @@ from . import views
 # LABORATORUL 1 - CERINTA 2: Rutele paginilor
 urlpatterns = [
     path("", views.index, name="index"),
+    # LABORATORUL 4 - TASK ADMIN, CERINTA 8: Ruta principala magazin
+    path("magazin/", views.index, name="magazin_index"),
     path("info", views.info, name="info"),
     # LABORATORUL 2 - TASK 1, CERINTA 1: Ruta pentru pagina jurnalului de accesari
     path("log", views.log, name="log"),
@@ -14,7 +16,13 @@ urlpatterns = [
     # LABORATORUL 2 - TASK 1, CERINTA 5: Ruta pentru accesari individuale
     re_path(r"^accesare(?P<id>\d+)$", views.detalii_accesare, name="detalii_accesare"),
     # LABORATORUL 2 - TASK 2, CERINTA 4: Rutele paginilor din documentatie
-    path("produse", views.pagina_in_constructie, name="produse"),
+    # path("produse", views.pagina_in_constructie, name="produse"),
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Ruta pentru afisarea produselor
+    path("produse", views.produse, name="produse"),
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Ruta dinamica pentru paginile categoriilor
+    path("categorii/<str:nume_categorie>", views.produse, name="categorii"),
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 2: Ruta produsului individual
+    path("produs/<int:id_produs>", views.detalii_produs, name="detalii_produs"), #ruta dinamica
     path("contact", views.pagina_in_constructie, name="contact"),
     path("cos_virtual", views.pagina_in_constructie, name="cos_virtual"),
     path("ghid_marimi", views.pagina_in_constructie, name="ghid_marimi"),

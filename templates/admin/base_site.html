@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% comment %}
+LABORATORUL 4 - TASK ADMIN, CERINTA 9: Incarcare CSS personalizat
+{% endcomment %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'website_magazin/css/admin.css' %}">
+{% endblock %}
+
+{% comment %}
+Sigla in header
+{% endcomment %}
+
+{% block branding %}
+    <div class="admin-branding">
+        <img src="{% static 'website_magazin/imagini/logo.jpg' %}"
+            alt="KomfortSchuhe"
+            class="admin-logo">
+        {{ block.super }}
+    </div>
+{% endblock %}
