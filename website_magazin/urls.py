@@ -23,8 +23,14 @@ urlpatterns = [
     path("categorii/<str:nume_categorie>", views.produse, name="categorii"),
     # LABORATORUL 4 - TASK QUERYSETS, CERINTA 2: Ruta produsului individual
     path("produs/<int:id_produs>", views.detalii_produs, name="detalii_produs"), #ruta dinamica
-    path("contact", views.pagina_in_constructie, name="contact"),
+    # path("contact", views.pagina_in_constructie, name="contact"),
+    # LABORATORUL 5 - TASK 3, CERINTA 1: ruta contact
+    path("contact", views.contact, name="contact"),
+    # LABORATORUL 5 - TASK 3, CERINTA 5.e: ruta mesaje
+    path("mesaje", views.mesaje, name="mesaje"),
     path("cos_virtual", views.pagina_in_constructie, name="cos_virtual"),
     path("ghid_marimi", views.pagina_in_constructie, name="ghid_marimi"),
     path("livrare_retururi", views.pagina_in_constructie, name="livrare_retururi"),
+    # LABORATORUL 5 - TASK 4, CERINTA 1: ruta adaugare produs
+    path("adaugare_produs", views.adaugare_produs, name="adaugare_produs"),
 ]

@@ -6,6 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KomfortSchuhe</title>
+    <!-- Configurare favicon -->
+    <link rel="icon" href="data:,">
     {% comment %} <link rel="stylesheet" href="{% static 'website_magazin/nav.css' %}"> {% endcomment %}
     <!-- LABORATORUL 2 - TASK 2, CERINTA 8: Organizarea fisierelor statice in subfoldere -->
     <link rel="stylesheet" href="{% static 'website_magazin/css/nav.css' %}">
@@ -68,6 +70,16 @@
 </header>
 
     <main>
+        {# LABORATORUL 5 - TASK 1 - afisare mesaje #}
+        {% if messages %}
+            <div class="mesaje">
+                {% for message in messages %}
+                    <div class="mesaj {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
         {% block continut %}
         {% endblock %}
     </main>

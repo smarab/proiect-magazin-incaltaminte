@@ -19,6 +19,9 @@ import os
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
+# LABORATOR 5 - TASK 1 - import constante mesaje
+from django.contrib.messages import constants as messages
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
@@ -158,5 +161,13 @@ DATE_FIRMA = {
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Stoc limitat
 STOC_MIN = 5
 
-# LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Numarul implicit de produse afisate pe pagina
-PROD_PER_PAG = 10
+# # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Numarul implicit de produse afisate pe pagina
+# PROD_PER_PAG = 10
+# LABORATORUL 5 - TASK 2, CERINTA 8: paginare divizibila
+PROD_PER_PAG = 12
+
+# LABORATORUL 5 - TASK 1
+from django.contrib.messages import constants as messages
+
+# LABORATOR 5 - TASK 1 - nivel minim mesaje
+MESSAGE_LEVEL = messages.DEBUG

@@ -27,6 +27,33 @@
     <h2>Produsele noastre</h2>
 {% endif %}
 
+<!-- LABORATORUL 5 - TASK 2, CERINTA 1: afisare formular -->
+<form method="get" novalidate>
+    {{ formular.as_p }}
+
+    <!-- LABORATORUL 5 - TASK 2, CERINTA 3: pastrare sortare -->
+    {% if sort and coloana %}
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <input type="hidden" name="coloana" value="{{ coloana }}">
+    {% endif %}
+
+    <!-- LABORATORUL 5 - TASK 2, CERINTA 3: pastrare taguri -->
+    {% for tag_activ in taguri_active %}
+        <input type="hidden" name="tag" value="{{ tag_activ }}">
+    {% endfor %}
+
+    <!-- LABORATORUL 5 - TASK 2, CERINTA 7: paginare anterioara -->
+    <input type="hidden" name="produse_pe_pagina_anterioare"
+            value="{{ produse_pe_pagina }}">
+
+    <button type="submit">Filtreaza</button>
+    <!-- LABORATORUL 5 - TASK 2, CERINTA 10: resetare filtre -->
+    <a href="?{% if sort and coloana %}sort={{ sort }}&amp;coloana={{ coloana }}&amp;{% endif %}produse_pe_pagina_anterioare={{ produse_pe_pagina }}"
+        onclick="return confirm('Veti pierde filtrele deja aplicate. Doriti sa continuati?');">
+        Reseteaza filtrele
+    </a>
+</form>
+
 <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 5: Afisarea si eliminarea tagurilor active -->
 {% if taguri_active %}
     <div class="taguri-active">
@@ -43,11 +70,18 @@
                     {% endif %}
                 {% endfor %}
 
-                <!-- Pastrarea parametrilor de sortare -->
+                {% comment %} <!-- Pastrarea parametrilor de sortare -->
                 {% if sort and coloana %}
                     <input type="hidden" name="sort" value="{{ sort }}">
                     <input type="hidden" name="coloana" value="{{ coloana }}">
-                {% endif %}
+                {% endif %} {% endcomment %}
+
+                <!-- LABORATORUL 5 - TASK 2, CERINTA 3: pastrare filtre existente -->
+                {% for nume_parametru, valori in lista_parametri_fara_tag %}
+                    {% for valoare in valori %}
+                        <input type="hidden" name="{{ nume_parametru }}" value="{{ valoare }}">
+                    {% endfor %}
+                {% endfor %}
 
                 <button type="submit" class="tag-activ">
                     {{ tag_activ }} x
@@ -114,7 +148,9 @@
     </p>
 {% endif %}
 
-<div class="lista-produse">
+{% comment %} <div class="lista-produse"> {% endcomment %}
+<!-- LABORATORUL 5 - TASK 2, CERINTA 8: grid dinamic produse -->
+<div class="lista-produse" style="display: grid; grid-template-columns: repeat({{ nr_coloane }}, minmax(0, 1fr));">
 
     {% for produs in produse %}
 
@@ -165,8 +201,10 @@
                 <!-- <a href="{% url 'produse' %}?tag={{ tag }}">{{ tag }}</a> -->
                 <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 5: Pastrarea tagurilor active si a parametrilor de sortare fara duplicare -->
                 {% comment %} <a href="{% url 'produse' %}?tag={{ tag }}{% for tag_activ in taguri_active %}{% if tag_activ != tag %}&amp;tag={{ tag_activ }}{% endif %}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">{{ tag }}</a> {% endcomment %}
-            <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Pastrarea categoriei curente la adaugarea tagurilor -->
-            <a href="?tag={{ tag }}{% for tag_activ in taguri_active %}{% if tag_activ != tag %}&amp;tag={{ tag_activ }}{% endif %}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">{{ tag }}</a>
+            {% comment %} <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Pastrarea categoriei curente la adaugarea tagurilor -->
+            <a href="?tag={{ tag }}{% for tag_activ in taguri_active %}{% if tag_activ != tag %}&amp;tag={{ tag_activ }}{% endif %}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">{{ tag }}</a> {% endcomment %}
+            <!-- LABORATORUL 5 - TASK 2, CERINTA 3: pastrare filtre taguri -->
+            <a href="?tag={{ tag|urlencode }}{% for tag_activ in taguri_active %}{% if tag_activ != tag %}&amp;tag={{ tag_activ|urlencode }}{% endif %}{% endfor %}&amp;{{ parametri_fara_tag }}">{{ tag }}</a>
             {% empty %}
                 Nu exista taguri.
             {% endfor %}
@@ -207,7 +245,11 @@
 
     <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Link catre pagina anterioara cu pastrarea filtrelor si sortarii -->
     {% if pagina.has_previous %}
-        <a href="?pagina={{ pagina.previous_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
+        {% comment %} <a href="?pagina={{ pagina.previous_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
+            « Anterior
+        </a> {% endcomment %}
+        <!-- LABORATORUL 5 - TASK 2, CERINTA 3: pastrare filtre paginare -->
+        <a href="?pagina={{ pagina.previous_page_number }}&amp;{{ parametri_paginare }}">
             « Anterior
         </a>
     {% endif %}
@@ -216,8 +258,12 @@
 
     <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Link catre pagina urmatoare cu pastrarea filtrelor si sortarii -->
     {% if pagina.has_next %}
-        <a href="?pagina={{ pagina.next_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
+        {% comment %} <a href="?pagina={{ pagina.next_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
             Urmator »
+        </a> {% endcomment %}
+        <!-- LABORATORUL 5 - TASK 2, CERINTA 3: pastrare filtre paginare -->
+        <a href="?pagina={{ pagina.next_page_number }}&amp;{{ parametri_paginare }}">
+        Urmator »
         </a>
     {% endif %}
 

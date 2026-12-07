@@ -1,0 +1,34 @@
+{% extends "website_magazin/baza.html" %}
+
+{% block continut %}
+
+<h2>Mesaje nerezolvate</h2>
+
+<p>Departament: {{ departament }}</p>
+<p>Data: {{ data }}</p>
+
+{# LABORATORUL 5 - TASK 3, CERINTA 5.e: afisare dinamica mesaje #}
+{% for mesaj in lista_mesaje %}
+
+    {# LABORATORUL 5 - TASK 3, CERINTA 5.f: clase marcaje vizuale #}
+    <article class="mesaj-contact tip-{{ mesaj.tip_mesaj }} {% if mesaj.urgent %}mesaj-urgent{% endif %}">
+
+        {% for cheie, valoare in mesaj.items %}
+            <div>
+                <strong>{{ cheie }}:</strong>
+
+                {% if cheie == "mesaj" %}
+                    {{ valoare|safe }}
+                {% else %}
+                    {{ valoare }}
+                {% endif %}
+            </div>
+        {% endfor %}
+
+    </article>
+
+{% empty %}
+    <p>Nu exista mesaje corespunzatoare.</p>
+{% endfor %}
+
+{% endblock %}

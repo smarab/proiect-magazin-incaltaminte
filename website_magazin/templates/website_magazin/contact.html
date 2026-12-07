@@ -1,0 +1,245 @@
+{% extends "website_magazin/baza.html" %}
+
+{% block continut %}
+
+<h2>Contact</h2>
+
+{% comment %} <!-- LABORATORUL 5 - TASK 3, CERINTA 1: formular contact -->
+<form method="post" enctype="multipart/form-data" id="formular-contact"> {% endcomment %}
+<!-- LABORATORUL 5 - TASK 3, CERINTA 2: formular contact -->
+<form method="post" enctype="multipart/form-data" id="formular-contact" novalidate>
+
+    {% csrf_token %}
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 2: afisare erori -->
+    {{ formular.errors }}
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.A: nume prenume -->
+    <div>
+        {{ formular.nume.label_tag }}
+        {{ formular.nume }}
+
+        {{ formular.prenume.label_tag }}
+        {{ formular.prenume }}
+
+        <small>{{ formular.prenume.help_text }}</small>
+    </div>
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.B: camp CNP -->
+    <div>
+        {{ formular.cnp.label_tag }}
+        {{ formular.cnp }}
+
+        <span id="contor-cnp">0/13 cifre</span>
+    </div>
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.C: data nasterii -->
+    <div>
+        {{ formular.data_nasterii.label_tag }}
+        {{ formular.data_nasterii }}
+    </div>
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.D: campuri email -->
+    <div>
+        {{ formular.email.label_tag }}
+        {{ formular.email }}
+
+        {{ formular.confirmare_email.label_tag }}
+        {{ formular.confirmare_email }}
+    </div>
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.E: camp telefon -->
+    <div>
+        {{ formular.telefon.label_tag }}
+        {{ formular.telefon }}
+
+        <small>{{ formular.telefon.help_text }}</small>
+    </div>
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.F: tip mesaj -->
+    <div>
+        {{ formular.tip_mesaj.label_tag }}
+        {{ formular.tip_mesaj }}
+    </div>
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.G: departament destinatie -->
+    <div>
+        {{ formular.departament.label_tag }}
+        {{ formular.departament }}
+    </div>
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.H: subiect mesaj -->
+    <div>
+        {{ formular.subiect.label_tag }}
+        {{ formular.subiect }}
+    </div>
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.I: zile asteptare -->
+    <div>
+        {{ formular.minim_zile_asteptare.label_tag }}
+        {{ formular.minim_zile_asteptare }}
+    </div>
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.J: continut mesaj -->
+    <div>
+        {{ formular.mesaj.label_tag }}
+        {{ formular.mesaj }}
+    </div>
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.K: imagini asociate -->
+    <div>
+        <span>
+            {{ formular.imagine1.label_tag }}
+            {{ formular.imagine1 }}
+        </span>
+
+        <span id="camp-imagine2" hidden>
+            {{ formular.imagine2.label_tag }}
+            {{ formular.imagine2 }}
+        </span>
+
+        <span id="camp-imagine3" hidden>
+            {{ formular.imagine3.label_tag }}
+            {{ formular.imagine3 }}
+        </span>
+
+        <span id="mesaj-imagini" hidden>
+            Ati atins numarul maxim de imagini.
+        </span>
+    </div>
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.L: acord GDPR -->
+    <div>
+        {{ formular.acord_gdpr }}
+        {{ formular.acord_gdpr.label_tag }}
+    </div>
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.M: cod cerere -->
+    {{ formular.cod_cerere }}
+
+    <!-- LABORATORUL 5 - TASK 3, CERINTA 1.N: butoane formular -->
+    <div>
+        <button type="submit" id="buton-trimitere" disabled>
+            Trimite
+        </button>
+
+        <button type="reset">
+            Reseteaza
+        </button>
+    </div>
+
+</form>
+
+<!-- LABORATORUL 5 - TASK 3, CERINTA 1.G: asocieri departamente -->
+<div id="asocieri-departamente" hidden>
+    {% for tip in tipuri_mesaje %}
+        {% for departament in tip.departamente.all %}
+            <span data-tip="{{ tip.pk }}"
+                data-departament="{{ departament.pk }}">
+                {{ departament.nume }}
+            </span>
+        {% endfor %}
+    {% endfor %}
+</div>
+
+<script>
+    // LABORATORUL 5 - TASK 3, CERINTA 1.B: contor CNP
+    const cnp = document.getElementById("id_cnp");
+    const contorCnp = document.getElementById("contor-cnp");
+
+    function actualizeazaContorCnp() {
+        const cifre = cnp.value.replace(/[^0-9]/g, "");
+        contorCnp.textContent = cifre.length + "/13 cifre";
+    }
+
+    cnp.addEventListener("input", actualizeazaContorCnp);
+    actualizeazaContorCnp();
+
+    // LABORATORUL 5 - TASK 3, CERINTA 1.G: dropdown dinamic
+    const tipMesaj = document.getElementById("id_tip_mesaj");
+    const departament = document.getElementById("id_departament");
+    const asocieri = document.querySelectorAll(
+        "#asocieri-departamente span"
+    );
+
+    const departamentInitial = departament.value;
+
+    function actualizeazaDepartamente() {
+        departament.innerHTML = "";
+
+        const optiuneImplicita = document.createElement("option");
+        optiuneImplicita.value = "";
+        optiuneImplicita.textContent = "neselectat";
+        departament.appendChild(optiuneImplicita);
+
+        for (const asociere of asocieri) {
+            if (asociere.dataset.tip === tipMesaj.value) {
+                const optiune = document.createElement("option");
+
+                optiune.value = asociere.dataset.departament;
+                optiune.textContent = asociere.textContent.trim();
+
+                departament.appendChild(optiune);
+            }
+        }
+    }
+
+    tipMesaj.addEventListener("change", actualizeazaDepartamente);
+
+    actualizeazaDepartamente();
+    departament.value = departamentInitial;
+
+    if (departament.selectedIndex === -1) {
+        departament.value = "";
+    }
+
+    // LABORATORUL 5 - TASK 3, CERINTA 1.K: afisare imagini
+    const imagine1 = document.getElementById("id_imagine1");
+    const imagine2 = document.getElementById("id_imagine2");
+    const imagine3 = document.getElementById("id_imagine3");
+
+    const campImagine2 = document.getElementById("camp-imagine2");
+    const campImagine3 = document.getElementById("camp-imagine3");
+    const mesajImagini = document.getElementById("mesaj-imagini");
+
+    function actualizeazaImagini() {
+        if (imagine1.files.length === 0) {
+            imagine2.value = "";
+        }
+
+        if (imagine2.files.length === 0) {
+            imagine3.value = "";
+        }
+
+        campImagine2.hidden = imagine1.files.length === 0;
+        campImagine3.hidden = imagine2.files.length === 0;
+        mesajImagini.hidden = imagine3.files.length === 0;
+    }
+
+    imagine1.addEventListener("change", actualizeazaImagini);
+    imagine2.addEventListener("change", actualizeazaImagini);
+    imagine3.addEventListener("change", actualizeazaImagini);
+
+    actualizeazaImagini();
+
+    // LABORATORUL 5 - TASK 3, CERINTA 1.L: control submit
+    const acordGdpr = document.getElementById("id_acord_gdpr");
+    const butonTrimitere = document.getElementById("buton-trimitere");
+
+    function actualizeazaButonTrimitere() {
+        butonTrimitere.disabled = !acordGdpr.checked;
+    }
+
+    acordGdpr.addEventListener("change", actualizeazaButonTrimitere);
+    actualizeazaButonTrimitere();
+
+    // LABORATORUL 5 - TASK 3, CERINTA 1.N: resetare formular
+    const formularContact = document.getElementById("formular-contact");
+
+    formularContact.addEventListener("reset", function(event) {
+        event.preventDefault();
+        window.location.href = "{% url 'contact' %}";
+});
+
+</script>
+
+{% endblock %}

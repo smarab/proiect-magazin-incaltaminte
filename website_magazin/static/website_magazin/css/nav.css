@@ -207,3 +207,75 @@ footer p {
     color: #333333;
     margin: 10px 0;
 }
+
+/* LABORATORUL 5 - TASK 1 - stiluri mesaje */
+
+.mesaj {
+    padding: 12px 16px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border-left: 5px solid;
+}
+
+.mesaj.debug {
+    background-color: #f0f0f0;
+    color: #424242;
+    border-color: #757575;
+}
+
+.mesaj.info {
+    background-color: #e3f2fd;
+    color: #1565c0;
+    border-color: #2196f3;
+}
+
+.mesaj.success {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    border-color: #4caf50;
+}
+
+.mesaj.warning {
+    background-color: #fff3e0;
+    color: #e65100;
+    border-color: #ff9800;
+}
+
+.mesaj.error {
+    background-color: #ffebee;
+    color: #c62828;
+    border-color: #f44336;
+}
+
+/* LABORATORUL 5 - TASK 3, CERINTA 5.f: stil comun mesaje */
+.mesaj-contact {
+    padding: 15px;
+    margin-bottom: 20px;
+    border: 3px solid transparent;
+}
+
+/* LABORATORUL 5 - TASK 3, CERINTA 5.f: culori tipuri mesaje */
+.mesaj-contact.tip-reclamatie {
+    background-color: #FDE2E2;
+}
+
+.mesaj-contact.tip-intrebare {
+    background-color: #E2EDFD;
+}
+
+.mesaj-contact.tip-review {
+    background-color: #E2F5E9;
+}
+
+.mesaj-contact.tip-cerere {
+    background-color: #FFF3CD;
+}
+
+.mesaj-contact.tip-programare {
+    background-color: #EEE2FA;
+}
+
+/* LABORATORUL 5 - TASK 3, CERINTA 5.f: marcare mesaj urgent */
+.mesaj-contact.mesaj-urgent {
+    border-color: red;
+}

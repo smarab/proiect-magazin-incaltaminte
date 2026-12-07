@@ -23,3 +23,10 @@ staticfiles/
 
 # OS
 .DS_Store
+
+# Date generate la testare
+/website_magazin/Mesaje_nerezolvate/
+
+# Fisiere temporare
+*.save
+/helloworld.py

@@ -5,18 +5,44 @@ from django.http import HttpResponse
 from datetime import datetime
 # LABORATORUL 1 - CERINTA 6: Parsare URL
 from urllib.parse import urlparse
-
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Importarea modelului Produs
 from .models import Produs
-
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Accesarea setarilor proiectului
 from django.conf import settings
-
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Importarea clasei pentru paginare si a exceptiilor
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Importarea modelului Categorie
 from .models import Categorie
+# LABORATOR 5 - TASK 1 - import framework mesaje
+from django.contrib import messages
+# LABORATORUL 5 - TASK 2, CERINTA 1: import formular filtrare & conditii
+from .forms import FiltrareProduseForm
+from django.db.models import Q
+# LABORATORUL 5 - TASK 2, CERINTA 9: import widgeturi
+from django import forms
+# LABORATORUL 5 - TASK 3, CERINTA 1: import formular contact
+from .forms import ContactForm
+# LABORATORUL 5 - TASK 3, CERINTA 1.G: import tipuri mesaje
+from .models import TipMesaj
+# LABORATORUL 5 - TASK 3, CERINTA 1.M: generare cod
+import random
+# LABORATORUL 5 - TASK 3, CERINTA 4.a: import calcul varsta
+from .forms import calculeaza_varsta
+# LABORATORUL 5 - TASK 3, CERINTA 4.b: expresii regulate & conversie html
+import re
+from html import escape
+# LABORATORUL 5 - TASK 3, CERINTA 4.d: import prag minim
+from .forms import minim_zile_pentru_tip
+# LABORATORUL 5 - TASK 3, CERINTA 5.a: operatii foldere & import dept
+import os
+from .models import Departament
+# LABORATORUL 5 - TASK 3, CERINTA 5.b: import json
+import json
+# LABORATORUL 5 - TASK 3, CERINTA 5.c: generare timestamp
+import time
+# LABORATORUL 5 - TASK 4, CERINTA 10: import formular produs & redirect
+from .forms import AdaugareProdusForm
+from django.shortcuts import redirect
 
 # LABORATORUL 1 - CERINTA 7: Liste mutate din cerinta 3
 zile = ["Luni", "Marti", "Miercuri", "Joi", "Vineri", "Sambata", "Duminica"]
@@ -198,18 +224,31 @@ def log(request):
     try:
         if "ultimele" in request.GET:
             ultimele = int(ultimele)
+    # except ValueError:
+    #     # return HttpResponse("Parametrul ultimele trebuie sa fie un numar intreg")
+    #     # LABORATORUL 2 - TASK 2, CERINTA 6: Afisarea erorii pentru ultimele nenumeric cu footer comun
+    #     return render(request, "website_magazin/log.html", {
+    #         "continut": "Parametrul ultimele trebuie sa fie un numar intreg"
+    #     })
     except ValueError:
-        # return HttpResponse("Parametrul ultimele trebuie sa fie un numar intreg")
-        # LABORATORUL 2 - TASK 2, CERINTA 6: Afisarea erorii pentru ultimele nenumeric cu footer comun
+        # LABORATOR 5 - TASK 1 - parametru nenumeric
+        messages.error(request, "Parametrul ultimele trebuie sa fie un numar intreg")
         return render(request, "website_magazin/log.html", {
-            "continut": "Parametrul ultimele trebuie sa fie un numar intreg"
+            "continut": ""
         })
 
+    # if ultimele != "" and ultimele < 0:
+    #     # return HttpResponse("Numarul de accesari nu poate fi negativ")
+    #     # LABORATORUL 2 - TASK 2, CERINTA 6: Afisarea erorii pentru ultimele negativ cu footer comun
+    #     return render(request, "website_magazin/log.html", {
+    #         "continut": "Numarul de accesari nu poate fi negativ"
+    #     })
+
     if ultimele != "" and ultimele < 0:
-        # return HttpResponse("Numarul de accesari nu poate fi negativ")
-        # LABORATORUL 2 - TASK 2, CERINTA 6: Afisarea erorii pentru ultimele negativ cu footer comun
+        # LABORATOR 5 - TASK 1 - numar accesari negativ
+        messages.error(request, "Numarul de accesari nu poate fi negativ")
         return render(request, "website_magazin/log.html", {
-            "continut": "Numarul de accesari nu poate fi negativ"
+            "continut": ""
         })
 
     accesari_de_afisat = accesari
@@ -252,6 +291,12 @@ def log(request):
             accesari_de_afisat = []
         else:
             accesari_de_afisat = accesari_de_afisat[-ultimele:]
+
+    # LABORATOR 5 - TASK 1 - numar accesari selectate
+    messages.debug(request, f"Numar accesari selectate: {len(accesari_de_afisat)}")
+    #  lipsa accesari
+    if not accesari_de_afisat:
+        messages.info(request, "Nu exista accesari care corespund parametrilor introdusi.")
 
     if "tabel" not in request.GET:
         for accesare in accesari_de_afisat:
@@ -378,8 +423,16 @@ def detalii_accesare(request, id):
     id = int(id)
 
     # LABORATORUL 2 - TASK 2, CERINTA 6: Afisarea detaliilor cu footer comun
+    # for accesare in accesari:
+    #     if accesare.id == id:
+    #         return render(request, "website_magazin/accesare.html", {
+    #             "accesare": accesare
+    #         })
+
     for accesare in accesari:
         if accesare.id == id:
+            # LABORATOR 5 - TASK 1 - accesare gasita
+            messages.success(request, f"Accesarea cu ID-ul {id} a fost gasita.")
             return render(request, "website_magazin/accesare.html", {
                 "accesare": accesare
             })
@@ -434,6 +487,118 @@ def produse(request, nume_categorie=None):
         categorie = Categorie.objects.get(nume=nume_categorie)
         lista_produse = lista_produse.filter(categorie=categorie)
 
+
+    # LABORATORUL 5 - TASK 2, CERINTA 1: preluare date formular
+    date_formular = request.GET.copy()
+
+    # LABORATORUL 5 - TASK 2, CERINTA 10: valori implicite
+    date_formular.setdefault("produse_pe_pagina", str(settings.PROD_PER_PAG))
+    date_formular.setdefault("nr_coloane", "3")
+
+    # LABORATORUL 5 - TASK 2, CERINTA 9: verificare categorie
+    categorie_modificata = False
+
+    if categorie is not None:
+        if "categorie" in request.GET and request.GET.get("categorie") != str(categorie.pk):
+            categorie_modificata = True
+            messages.error(request, "Nu puteti modifica categoria paginii.")
+
+        date_formular["categorie"] = str(categorie.pk)
+
+    # LABORATORUL 5 - TASK 2, CERINTA 1: initializare formular
+    formular = FiltrareProduseForm(date_formular)
+
+    # LABORATORUL 5 - TASK 2, CERINTA 9: ascundere categorie
+    if categorie is not None:
+        formular.fields["categorie"].widget = forms.HiddenInput(
+            attrs={"readonly": "readonly"}
+        )
+
+    # LABORATORUL 5 - TASK 2, CERINTA 7, 8: afisare implicita
+    produse_pe_pagina = settings.PROD_PER_PAG
+    nr_coloane = 3
+
+    # LABORATORUL 5 - TASK 2, CERINTA 2, 5: validare formular
+    if formular.is_valid() and not categorie_modificata:
+        date = formular.cleaned_data
+
+        # LABORATORUL 5 - TASK 2, CERINTA 2: filtre text
+        if date["nume"]:
+            lista_produse = lista_produse.filter(nume__icontains=date["nume"])
+        if date["descriere"]:
+            lista_produse = lista_produse.filter(descriere__icontains=date["descriere"])
+        if date["culoare"]:
+            lista_produse = lista_produse.filter(culoare__icontains=date["culoare"])
+        # filtre numerice
+        if date["id_produs"] is not None:
+            lista_produse = lista_produse.filter(id_produs=date["id_produs"])
+        if date["pret_min"] is not None:
+            lista_produse = lista_produse.filter(pret__gte=date["pret_min"])
+        if date["pret_max"] is not None:
+            lista_produse = lista_produse.filter(pret__lte=date["pret_max"])
+        if date["stoc"] is not None:
+            lista_produse = lista_produse.filter(stoc=date["stoc"])
+        # filtre vectori
+        if date["marimi_disponibile"] is not None:
+            lista_produse = lista_produse.filter(
+                marimi_disponibile__contains=[date["marimi_disponibile"]]
+            )
+        if date["taguri"]:
+            lista_produse = lista_produse.filter(
+                taguri__contains=[date["taguri"]]
+            )
+        # filtre optiuni
+        if date["tip_inchidere"]:
+            lista_produse = lista_produse.filter(
+                tip_inchidere=date["tip_inchidere"]
+            )
+        if date["impermeabil"] == "da":
+            lista_produse = lista_produse.filter(impermeabil=True)
+        elif date["impermeabil"] == "nu":
+            lista_produse = lista_produse.filter(impermeabil=False)
+        # filtru imagine
+        if date["imagine"] == "da":
+            lista_produse = lista_produse.exclude(
+                Q(imagine="") | Q(imagine__isnull=True)
+            )
+        elif date["imagine"] == "nu":
+            lista_produse = lista_produse.filter(
+                Q(imagine="") | Q(imagine__isnull=True)
+            )
+        # filtre date
+        if date["data_lansare"]:
+            lista_produse = lista_produse.filter(
+                data_lansare=date["data_lansare"]
+            )
+        if date["data_adaugare"]:
+            lista_produse = lista_produse.filter(
+                data_adaugare__gte=date["data_adaugare"]
+            )
+        # filtre chei externe
+        if date["categorie"]:
+            lista_produse = lista_produse.filter(categorie=date["categorie"])
+        if date["brand"]:
+            lista_produse = lista_produse.filter(brand=date["brand"])
+        if date["colectie"]:
+            lista_produse = lista_produse.filter(colectie=date["colectie"])
+        # filtru materiale
+        if date["materiale"]:
+            lista_produse = lista_produse.filter(materiale=date["materiale"])
+
+        # LABORATORUL 5 - TASK 2, CERINTA 7: numar produse pagina
+        produse_pe_pagina = int(
+            date["produse_pe_pagina"] or settings.PROD_PER_PAG
+        )
+        # LABORATORUL 5 - TASK 2, CERINTA 8: numar coloane
+        nr_coloane = int(date["nr_coloane"] or "3")
+        # LABORATORUL 5 - TASK 2, CERINTA 7: avertisment repaginare
+        paginare_anterioara = request.GET.get("produse_pe_pagina_anterioare")
+        if paginare_anterioara and paginare_anterioara != str(produse_pe_pagina):
+            messages.warning(
+                request,
+                "In urma repaginarii, este posibil sa fi sarit peste unele produse sau sa vedeti din nou produse deja vizualizate."
+            )
+
     # # LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Filtrarea produselor dupa tagul activ
     # tag = request.GET.get("tag")
     # if tag:
@@ -451,27 +616,58 @@ def produse(request, nume_categorie=None):
     #     elif sort == "d":
     #         lista_produse = lista_produse.order_by("-" + coloana)
 
+    # # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Asigurarea unei ordini stabile pentru paginare
+    # if coloana is not None and sort is not None:
+    #     if sort == "a":
+    #         lista_produse = lista_produse.order_by(coloana, "id_produs")
+    #     elif sort == "d":
+    #         lista_produse = lista_produse.order_by("-" + coloana, "id_produs")
+    # else:
+    #     lista_produse = lista_produse.order_by("id_produs")
+
     # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Asigurarea unei ordini stabile pentru paginare
     if coloana is not None and sort is not None:
         if sort == "a":
             lista_produse = lista_produse.order_by(coloana, "id_produs")
         elif sort == "d":
             lista_produse = lista_produse.order_by("-" + coloana, "id_produs")
+        # LABORATOR 5 - TASK 1 - confirmare sortare
+        messages.success(request, f"Sortarea produselor dupa {coloana} a fost aplicata.")
     else:
         lista_produse = lista_produse.order_by("id_produs")
 
-        # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Preluarea numarului paginii
+    # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Preluarea numarului paginii
     nr_pagina = request.GET.get("pagina", 1)
 
-    # Paginarea produselor filtrate si sortate
-    paginator = Paginator(lista_produse, settings.PROD_PER_PAG)
+    # # Paginarea produselor filtrate si sortate
+    # paginator = Paginator(lista_produse, settings.PROD_PER_PAG)
+    # LABORATORUL 5 - TASK 2, CERINTA 7: paginare configurabila
+    paginator = Paginator(lista_produse, produse_pe_pagina)
+
+    # LABORATOR 5 - TASK 1 - numar pagini generate
+    messages.debug(request, f"Numar total de pagini: {paginator.num_pages}")
+    # LABORATOR 5 - TASK 1 - lipsa produse
+    if paginator.count == 0:
+        messages.info(request, "Nu exista produse care corespund criteriilor selectate.")
+
+    # # Numere invalide
+    # try:
+    #     pagina = paginator.page(nr_pagina)
+    # except PageNotAnInteger:
+    #     pagina = paginator.page(1)
+    # except EmptyPage:
+    #     pagina = paginator.page(1)
 
     # Numere invalide
     try:
         pagina = paginator.page(nr_pagina)
     except PageNotAnInteger:
+        # LABORATOR 5 - TASK 1 - numar pagina invalid
+        messages.warning(request, "Numarul paginii trebuie sa fie intreg. Se afiseaza prima pagina.")
         pagina = paginator.page(1)
     except EmptyPage:
+        # LABORATOR 5 - TASK 1 - pagina inexistenta
+        messages.warning(request, "Pagina solicitata nu exista. Se afiseaza prima pagina.")
         pagina = paginator.page(1)
 
     # return render(request, "website_magazin/produse.html", {
@@ -483,6 +679,14 @@ def produse(request, nume_categorie=None):
     #     "sort": sort,
     #     "coloana": coloana
     # })
+
+    # LABORATORUL 5 - TASK 2, CERINTA 3: pastrare parametri paginare
+    parametri_paginare = date_formular.copy()
+    parametri_paginare.pop("pagina", None)
+    parametri_paginare.pop("produse_pe_pagina_anterioare", None)
+    # pastrare filtre taguri
+    parametri_fara_tag = parametri_paginare.copy()
+    parametri_fara_tag.pop("tag", None)
 
     return render(request, "website_magazin/produse.html", {
     # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Transmiterea produselor din pagina curenta
@@ -496,7 +700,18 @@ def produse(request, nume_categorie=None):
     # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Transmiterea obiectului Page
     "pagina": pagina,
     # LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Transmiterea categoriei catre template
-    "categorie": categorie
+    "categorie": categorie,
+    # LABORATORUL 5 - TASK 2, CERINTA 1: transmitere formular
+    "formular": formular,
+    # LABORATORUL 5 - TASK 2, CERINTA 7: transmitere paginare
+    "produse_pe_pagina": produse_pe_pagina,
+    # LABORATORUL 5 - TASK 2, CERINTA 8: transmitere coloane
+    "nr_coloane": nr_coloane,
+    # LABORATORUL 5 - TASK 2, CERINTA 3: transmitere parametri paginare
+    "parametri_paginare": parametri_paginare.urlencode(),
+    # transmitere filtre taguri
+    "parametri_fara_tag": parametri_fara_tag.urlencode(),
+    "lista_parametri_fara_tag": parametri_fara_tag.lists()
     })
 
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 2: Afisarea produsului individual
@@ -531,4 +746,235 @@ def detalii_produs(request, id_produs):
         "produse_similare": produse_similare,
         # LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Stoc limitat
         "STOC_MIN": settings.STOC_MIN
+    })
+
+# LABORATORUL 5 - TASK 3, CERINTA 1.M: generare cod, ex: KS-583291-C
+def genereaza_cod_cerere():
+    return f"KS-{random.randint(100000, 999999)}-C"
+
+# LABORATORUL 5 - TASK 3, CERINTA 5.a: creare folder
+def creeaza_folder(cale):
+    try:
+        os.listdir(cale)
+    except FileNotFoundError:
+        os.mkdir(cale)
+
+
+# LABORATORUL 5 - TASK 3, CERINTA 5.a: initializare foldere
+def initializeaza_foldere_mesaje():
+    folder_mesaje = os.path.join(
+        os.path.dirname(__file__),
+        "Mesaje_nerezolvate"
+    )
+
+    creeaza_folder(folder_mesaje)
+
+    for departament in Departament.objects.all():
+        folder_departament = os.path.join(
+            folder_mesaje,
+            departament.nume
+        )
+
+        creeaza_folder(folder_departament)
+
+    return folder_mesaje
+
+# LABORATORUL 5 - TASK 3, CERINTA 1: pagina contact
+def contact(request):
+
+    # LABORATORUL 1 - CERINTA 4: inregistrare accesare
+    url = request.build_absolute_uri()
+    ip_client = request.ip_client
+    parametri = request.GET.dict()
+    accesare = Accesare(url, ip_client, parametri)
+    accesari.append(accesare)
+
+    # LABORATORUL 5 - TASK 3, CERINTA 1: preluare formular
+    if request.method == "POST":
+        # LABORATORUL 5 - TASK 3, CERINTA 5.c, 5.d: moment primire mesaj
+        timestamp = time.time()
+
+        formular = ContactForm(request.POST, request.FILES)
+        # LABORATORUL 5 - TASK 3, CERINTA 2: validare formular
+        if formular.is_valid():
+            # LABORATORUL 5 - TASK 3, CERINTA 4: preprocesare date
+            date_mesaj = formular.cleaned_data.copy()
+
+            # LABORATORUL 5 - TASK 3, CERINTA 4.a: preprocesare varsta
+            ani, luni = calculeaza_varsta(date_mesaj["data_nasterii"])
+            date_mesaj["varsta"] = f"{ani} de ani si {luni} luni"
+            del date_mesaj["data_nasterii"]
+            # LABORATORUL 5 - TASK 3, CERINTA 4.b: comasare spatii
+            mesaj = date_mesaj["mesaj"]
+            mesaj = re.sub(r" +", " ", mesaj)
+            # LABORATORUL 5 - TASK 3, CERINTA 4.c: majuscule dupa terminatori
+            mesaj_modificat = ""
+            dupa_terminator = False
+
+            for caracter in mesaj:
+                if caracter in ".?!":
+                    dupa_terminator = True
+                elif dupa_terminator and caracter.isalpha():
+                    caracter = caracter.upper()
+                    dupa_terminator = False
+                elif not caracter.isspace():
+                    dupa_terminator = False
+
+                mesaj_modificat += caracter
+
+            mesaj = mesaj_modificat
+
+            # LABORATORUL 5 - TASK 3, CERINTA 4.b: conversie paragrafe HTML
+            mesaj_html = ""
+
+            for paragraf in mesaj.splitlines():
+                mesaj_html += f"<p>{escape(paragraf)}</p>"
+
+            date_mesaj["mesaj"] = mesaj_html
+            # LABORATORUL 5 - TASK 3, CERINTA 4.d: stabilire caracter urgent
+            minim_cerut = minim_zile_pentru_tip(date_mesaj["tip_mesaj"])
+            date_mesaj["urgent"] = date_mesaj["minim_zile_asteptare"] == minim_cerut
+
+            # LABORATORUL 5 - TASK 3, CERINTA 5.a: initializare foldere
+            folder_mesaje = initializeaza_foldere_mesaje()
+
+            # LABORATORUL 5 - TASK 3, CERINTA 5.b: pregatire date JSON
+            folder_destinatie = os.path.join(
+                folder_mesaje,
+                date_mesaj["departament"].nume
+            )
+
+            del date_mesaj["confirmare_email"]
+
+            date_mesaj["tip_mesaj"] = date_mesaj["tip_mesaj"].nume
+            date_mesaj["departament"] = date_mesaj["departament"].nume
+
+            # LABORATORUL 5 - TASK 3, CERINTA 5.c, 4.d: denumire fisier
+            # timestamp = time.time()
+            nume_fisier = f"mesaj_{timestamp}"
+
+            if date_mesaj["urgent"]:
+                nume_fisier += "_urgent"
+
+            # LABORATORUL 5 - TASK 3, CERINTA 5.b: salvare imagini
+            for camp in ["imagine1", "imagine2", "imagine3"]:
+                imagine = date_mesaj[camp]
+
+                if imagine:
+                    nume_imagine = f"{nume_fisier}_{camp}_{imagine.name}"
+                    cale_imagine = os.path.join(folder_destinatie, nume_imagine)
+
+                    with open(cale_imagine, "wb") as f:
+                        for fragment in imagine.chunks():
+                            f.write(fragment)
+
+                    date_mesaj[camp] = nume_imagine
+
+            # LABORATORUL 5 - TASK 3, CERINTA 5.d: date sosire mesaj
+            date_mesaj["ip"] = ip_client
+            date_mesaj["data"] = time.strftime("%Y-%m-%d", time.localtime(timestamp))
+            date_mesaj["ora"] = time.strftime("%H:%M:%S", time.localtime(timestamp))
+
+            # LABORATORUL 5 - TASK 3, CERINTA 5.b: salvare JSON
+            cale_fisier = os.path.join(
+                folder_destinatie,
+                nume_fisier + ".json"
+            )
+
+            with open(cale_fisier, "w", encoding="utf-8") as f:
+                json.dump(date_mesaj, f, indent=4)
+
+    else:
+        formular = ContactForm(
+            initial={"cod_cerere": genereaza_cod_cerere()}
+        )
+
+    # LABORATORUL 5 - TASK 3, CERINTA 1.G: preluare tipuri
+    tipuri_mesaje = TipMesaj.objects.all()
+
+    # LABORATORUL 5 - TASK 3, CERINTA 1: afisare formular
+    return render(request, "website_magazin/contact.html", {
+        "formular": formular,
+        "tipuri_mesaje": tipuri_mesaje
+    })
+
+# LABORATORUL 5 - TASK 3, CERINTA 5.e: afisare mesaje
+def mesaje(request):
+    url = request.build_absolute_uri()
+    ip_client = request.ip_client
+    parametri = request.GET.dict()
+    accesare = Accesare(url, ip_client, parametri)
+    accesari.append(accesare)
+
+    departament = request.GET.get("departament")
+    data = request.GET.get("data")
+
+    lista_mesaje = []
+
+    # verificare departament
+    if departament and data and Departament.objects.filter(nume=departament).exists():
+
+        # LABORATORUL 5 - TASK 3, CERINTA 5.a: initializare foldere
+        folder_mesaje = initializeaza_foldere_mesaje()
+        folder_departament = os.path.join(folder_mesaje, departament)
+
+        # LABORATORUL 5 - TASK 3, CERINTA 5.e: citire fisiere
+        for nume_fisier in os.listdir(folder_departament):
+            if nume_fisier.endswith(".json"):
+                cale_fisier = os.path.join(
+                    folder_departament,
+                    nume_fisier
+                )
+
+                with open(cale_fisier, "r", encoding="utf-8") as f:
+                    date_mesaj = json.load(f)
+
+                # LABORATORUL 5 - TASK 3, CERINTA 5.e: filtrare data
+                data_mesaj = date_mesaj.get("data", "")
+
+                if data_mesaj == data or data_mesaj.startswith(data + "-"):
+                    lista_mesaje.append(date_mesaj)
+
+    # LABORATORUL 5 - TASK 3, CERINTA 5.e: randare template
+    return render(request, "website_magazin/mesaje.html", {
+        "lista_mesaje": lista_mesaje,
+        "departament": departament,
+        "data": data
+    })
+
+# LABORATORUL 5 - TASK 4, CERINTA 1: pagina adaugare produs
+def adaugare_produs(request):
+
+    # LABORATORUL 1 - CERINTA 4: inregistrare accesare
+    url = request.build_absolute_uri()
+    ip_client = request.ip_client
+    parametri = request.GET.dict()
+    accesare = Accesare(url, ip_client, parametri)
+    accesari.append(accesare)
+
+    # LABORATORUL 5 - TASK 4, CERINTA 1: preluare formular
+    if request.method == "POST":
+        formular = AdaugareProdusForm(request.POST)
+
+        if formular.is_valid():
+
+            # LABORATORUL 5 - TASK 4, CERINTA 10: salvare initiala
+            produs = formular.save(commit=False)
+
+            # LABORATORUL 5 - TASK 4, CERINTA 3: calcul pret
+            pret_achizitie = formular.cleaned_data["pret_achizitie"]
+            adaos_comercial = formular.cleaned_data["adaos_comercial"]
+
+            produs.pret = pret_achizitie + adaos_comercial
+
+            # LABORATORUL 5 - TASK 4, CERINTA 10: salvare finala
+            produs.save()
+
+            return redirect("adaugare_produs")
+
+    else:
+        formular = AdaugareProdusForm()
+
+    return render(request, "website_magazin/adaugare_produs.html", {
+        "formular": formular
     })

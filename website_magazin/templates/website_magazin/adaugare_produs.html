@@ -1,0 +1,14 @@
+{% extends "website_magazin/baza.html" %}
+
+{% block continut %}
+
+<h2>Adaugare produs</h2>
+
+{# LABORATORUL 5 - TASK 4, CERINTA 1: afisare formular #}
+<form method="post" action="{% url 'adaugare_produs' %}">
+    {% csrf_token %}
+    {{ formular.as_p }}
+    <button type="submit">Adauga produs</button>
+</form>
+
+{% endblock %}

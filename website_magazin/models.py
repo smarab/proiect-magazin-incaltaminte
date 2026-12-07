@@ -513,3 +513,36 @@ class InstructiuneIntretinere(models.Model):
 # 10. 5/5 constrangeri models.Q
 # 11. 4/4 campuri indexate
 # 12. 1/1 ImageField sau FileField
+
+
+# LABORATORUL 5 - TASK 3, CERINTA 1.G: model departament
+class Departament(models.Model):
+
+    id_departament = models.AutoField(primary_key=True)
+
+    nume = models.CharField(
+        max_length=50,
+        unique=True
+    )
+
+    def __str__(self):
+        return self.nume
+
+# LABORATORUL 5 - TASK 3, CERINTA 1.G: model tip mesaj
+class TipMesaj(models.Model):
+
+    id_tip_mesaj = models.AutoField(primary_key=True)
+
+    nume = models.CharField(
+        max_length=50,
+        unique=True
+    )
+
+    # LABORATORUL 5 - TASK 3, CERINTA 1.G: relatie many-to-many
+    departamente = models.ManyToManyField(
+        Departament,
+        related_name="tipuri_mesaje"
+    )
+
+    def __str__(self):
+        return self.nume
