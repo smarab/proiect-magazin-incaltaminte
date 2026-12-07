@@ -294,7 +294,12 @@ class ContactForm(forms.Form):
 
     confirmare_email = forms.EmailField(
         label="Confirmare e-mail",
-        required=True
+        required=True,
+        # LABORATORUL 5 - TASK 3, CERINTA 2.e: mesaje personalizate
+        error_messages={
+            "required": "Confirmarea adresei de e-mail este obligatorie.",
+            "invalid": "Introduceti o adresa de e-mail valida pentru confirmare."
+        }
     )
 
     # LABORATORUL 5 - TASK 3, CERINTA 1.E: camp telefon
@@ -345,12 +350,14 @@ class ContactForm(forms.Form):
 
     # LABORATORUL 5 - TASK 3, CERINTA 1.i: zile asteptare
     minim_zile_asteptare = forms.IntegerField(
-        label="Pentru review-uri/cereri minimul de zile de asteptare trebuie setat de la 4 incolo iar pentru reclamatii/intrebari de la 2 incolo. Maximul e 30.",
+        label="Pentru review-uri/cereri minimul de zile de asteptare trebuie setat de la 4 incolo iar pentru cereri/intrebari de la 2 incolo. Maximul e 30.",
         required=True,
         min_value=0,
         max_value=30,
         # LABORATORUL 5 - TASK 3, CERINTA 3.c: mesaje personalizate
         error_messages={
+            "required": "Numarul de zile de asteptare este obligatoriu.",
+            "invalid": "Introduceti un numar intreg valid pentru zilele de asteptare.",
             "min_value": "Numarul de zile de asteptare nu poate fi negativ.",
             "max_value": "Numarul de zile de asteptare nu poate depasi 30."
         }
@@ -370,17 +377,44 @@ class ContactForm(forms.Form):
     # LABORATORUL 5 - TASK 3, CERINTA 1.K: imagini asociate
     imagine1 = forms.ImageField(
         label="Imagine 1",
-        required=False
+        required=False,
+        error_messages={
+            "required": "Imaginea 1 este optionala.",
+            "invalid": "Fisierul pentru imaginea 1 nu este valid.",
+            "missing": "Nu a fost incarcat niciun fisier pentru imaginea 1.",
+            "empty": "Imaginea 1 nu poate fi goala.",
+            "max_length": "Numele fisierului pentru imaginea 1 este prea lung.",
+            "contradiction": "Nu puteti incarca imaginea 1 si solicita stergerea ei simultan.",
+            "invalid_image": "Fisierul incarcat pentru imaginea 1 nu este o imagine valida."
+        }
     )
 
     imagine2 = forms.ImageField(
         label="Imagine 2",
-        required=False
+        required=False,
+        error_messages={
+            "required": "Imaginea 2 este optionala.",
+            "invalid": "Fisierul pentru imaginea 2 nu este valid.",
+            "missing": "Nu a fost incarcat niciun fisier pentru imaginea 2.",
+            "empty": "Imaginea 2 nu poate fi goala.",
+            "max_length": "Numele fisierului pentru imaginea 2 este prea lung.",
+            "contradiction": "Nu puteti incarca imaginea 2 si solicita stergerea ei simultan.",
+            "invalid_image": "Fisierul incarcat pentru imaginea 2 nu este o imagine valida."
+        }
     )
 
     imagine3 = forms.ImageField(
         label="Imagine 3",
-        required=False
+        required=False,
+        error_messages={
+            "required": "Imaginea 3 este optionala.",
+            "invalid": "Fisierul pentru imaginea 3 nu este valid.",
+            "missing": "Nu a fost incarcat niciun fisier pentru imaginea 3.",
+            "empty": "Imaginea 3 nu poate fi goala.",
+            "max_length": "Numele fisierului pentru imaginea 3 este prea lung.",
+            "contradiction": "Nu puteti incarca imaginea 3 si solicita stergerea ei simultan.",
+            "invalid_image": "Fisierul incarcat pentru imaginea 3 nu este o imagine valida."
+        }
     )
 
     # LABORATORUL 5 - TASK 3, CERINTA 1.L: acord GDPR

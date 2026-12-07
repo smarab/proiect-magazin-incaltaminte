@@ -121,7 +121,7 @@
 
     <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Link catre pagina anterioara cu pastrarea filtrelor si sortarii -->
     {% if pagina.has_previous %}
-        <a href="?pagina={{ pagina.previous_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
+        <a href="?pagina={{ pagina.previous_page_number }}&amp;{{ parametri_paginare }}">
             « Anterior
         </a>
     {% endif %}
@@ -130,7 +130,7 @@
 
     <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Link catre pagina urmatoare cu pastrarea filtrelor si sortarii -->
     {% if pagina.has_next %}
-        <a href="?pagina={{ pagina.next_page_number }}{% for tag_activ in taguri_active %}&amp;tag={{ tag_activ|urlencode }}{% endfor %}{% if sort and coloana %}&amp;sort={{ sort }}&amp;coloana={{ coloana }}{% endif %}">
+        <a href="?pagina={{ pagina.next_page_number }}&amp;{{ parametri_paginare }}">
             Urmator »
         </a>
     {% endif %}
