@@ -222,15 +222,9 @@ def valideaza_majuscule(text):
                     "Dupa spatiu sau cratima trebuie sa urmeze o litera mare."
                 )
 
-# LABORATORUL 5 - TASK 3, CERINTA 3.c, 4.d: calcul prag minim
+# LABORATORUL 5 - TASK 3, CERINTA 3.c, 4.d: preluare prag minim din baza de date
 def minim_zile_pentru_tip(tip_mesaj):
-    if tip_mesaj.nume in ["review", "cerere"]:
-        return 4
-
-    if tip_mesaj.nume in ["reclamatie", "intrebare"]:
-        return 2
-
-    return 0
+    return tip_mesaj.minim_zile_asteptare
 
 # LABORATORUL 5 - TASK 3, CERINTA 1: formular contact
 class ContactForm(forms.Form):
@@ -563,9 +557,9 @@ class ContactForm(forms.Form):
         mesaj = cleaned_data.get("mesaj")
 
         if nume and mesaj:
-            cuvinte = re.findall(r"[^\W_]+", mesaj)
+            mesaj_final = re.sub(r"[^\w-]+$", "", mesaj.rstrip())
 
-            if cuvinte[-1] != nume:
+            if not re.search(rf"(?<!\w){re.escape(nume)}$", mesaj_final):
                 raise forms.ValidationError(
                     "Mesajul trebuie sa se termine cu numele utilizatorului."
                 )
@@ -593,14 +587,9 @@ class ContactForm(forms.Form):
         if tip_mesaj and minim_zile_asteptare is not None:
             minim_cerut = minim_zile_pentru_tip(tip_mesaj)
 
-            if minim_cerut == 4 and minim_zile_asteptare < minim_cerut:
+            if minim_zile_asteptare < minim_cerut:
                 raise forms.ValidationError(
-                    "Pentru review-uri si cereri, minimul de zile de asteptare este 4."
-                )
-
-            if minim_cerut == 2 and minim_zile_asteptare < minim_cerut:
-                raise forms.ValidationError(
-                    "Pentru reclamatii si intrebari, minimul de zile de asteptare este 2."
+                    f"Pentru tipul de mesaj '{tip_mesaj.nume}', minimul de zile de asteptare este {minim_cerut}."
                 )
 
         # LABORATORUL 5 - TASK 3, CERINTA 3.d: validare data CNP

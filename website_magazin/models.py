@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.postgres.fields import ArrayField
 from django.utils import timezone
+from django.core.validators import MinValueValidator, MaxValueValidator
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 2: Generarea URL produselor
 from django.urls import reverse
 
@@ -538,11 +539,25 @@ class TipMesaj(models.Model):
         unique=True
     )
 
+    minim_zile_asteptare = models.PositiveSmallIntegerField(
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(30)],
+        help_text="Numarul minim de zile de asteptare pentru acest tip de mesaj."
+    )
+
     # LABORATORUL 5 - TASK 3, CERINTA 1.G: relatie many-to-many
     departamente = models.ManyToManyField(
         Departament,
         related_name="tipuri_mesaje"
     )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(minim_zile_asteptare__lte=30),
+                name="tip_mesaj_minim_zile_max_30"
+            )
+        ]
 
     def __str__(self):
         return self.nume
