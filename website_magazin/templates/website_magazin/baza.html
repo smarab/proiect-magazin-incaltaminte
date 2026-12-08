@@ -65,6 +65,14 @@
 
             <li><a href="{% url 'contact' %}">Contact</a></li>
             <li><a href="{% url 'cos_virtual' %}">Cos virtual</a></li>
+            <!-- LABORATORUL 6 - TASK 2, CERINTA 4: linkuri autentificare -->
+            {% if user.is_authenticated %}
+                <li><a href="{% url 'profil' %}">Profilul meu</a></li>
+                <li><a href="{% url 'deconectare' %}">Deconectare</a></li>
+            {% else %}
+                <li><a href="{% url 'autentificare' %}">Autentificare</a></li>
+                <li><a href="{% url 'inregistrare' %}">Inregistrare</a></li>
+            {% endif %}
         </ul>
     </nav>
 </header>

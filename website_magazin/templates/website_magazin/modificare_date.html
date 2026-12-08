@@ -1,0 +1,16 @@
+{% extends "website_magazin/baza.html" %}
+
+{% block continut %}
+
+<h2>Modificarea datelor personale</h2>
+
+<!-- LABORATORUL 6 - TASK 2 - CERINTA 5: formular modificare date -->
+<form method="post">
+    {% csrf_token %}
+
+    {{ formular.as_p }}
+
+    <button type="submit">Salveaza modificarile</button>
+</form>
+
+{% endblock %}

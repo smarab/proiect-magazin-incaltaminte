@@ -1,0 +1,16 @@
+{% extends "website_magazin/baza.html" %}
+
+{% block continut %}
+
+<h2>Autentificare</h2>
+
+<!-- LABORATORUL 6 - TASK 2 - CERINTA 4: formular autentificare -->
+<form method="post">
+    {% csrf_token %}
+
+    {{ formular.as_p }}
+
+    <button type="submit">Autentificare</button>
+</form>
+
+{% endblock %}

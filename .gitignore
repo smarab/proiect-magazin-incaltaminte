@@ -30,3 +30,6 @@ staticfiles/
 # Fisiere temporare
 *.save
 /helloworld.py
+
+# Backup-uri locale
+/backup/

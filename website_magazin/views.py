@@ -43,6 +43,19 @@ import time
 # LABORATORUL 5 - TASK 4, CERINTA 10: import formular produs & redirect
 from .forms import AdaugareProdusForm
 from django.shortcuts import redirect
+# LABORATORUL 6 - TASK 2 - CERINTA 3: import formular inregistrare
+from .forms import InregistrareForm
+# LABORATORUL 6 - TASK 2, CERINTA 4, 5: import autentificare, logout & formular login, sesiune
+from django.contrib.auth import login, logout,  update_session_auth_hash
+from .forms import AutentificareForm
+# LABORATORUL 6 - TASK 2, CERINTA 5: import modificare date
+from .forms import ModificareDateForm
+# LABORATORUL 6 - TASK 2, CERINTA 5: import profil
+from .models import Profil
+# LABORATORUL 6 - TASK 2, CERINTA 5: import formular parola
+from django.contrib.auth.forms import PasswordChangeForm
+
+
 
 # LABORATORUL 1 - CERINTA 7: Liste mutate din cerinta 3
 zile = ["Luni", "Marti", "Miercuri", "Joi", "Vineri", "Sambata", "Duminica"]
@@ -976,5 +989,135 @@ def adaugare_produs(request):
         formular = AdaugareProdusForm()
 
     return render(request, "website_magazin/adaugare_produs.html", {
+        "formular": formular
+    })
+
+# LABORATORUL 6 - TASK 2 - CERINTA 3: view inregistrare utilizator
+def inregistrare(request):
+
+    if request.method == "POST":
+        formular = InregistrareForm(request.POST)
+
+        if formular.is_valid():
+            formular.save()
+            return redirect("autentificare")
+
+    else:
+        formular = InregistrareForm()
+
+    return render(request, "website_magazin/inregistrare.html", {
+        "formular": formular
+    })
+
+# LABORATORUL 6 - TASK 2, CERINTA 4: view autentificare
+def autentificare(request):
+
+    if request.method == "POST":
+        formular = AutentificareForm(request, data=request.POST)
+
+        if formular.is_valid():
+            utilizator = formular.get_user()
+            login(request, utilizator)
+
+            # LABORATORUL 6 - TASK 2, CERINTA 4: durata sesiune
+            if formular.cleaned_data["ramane_logat"]:
+                request.session.set_expiry(86400)
+            else:
+                request.session.set_expiry(0)
+
+            return redirect("profil")
+
+    else:
+        formular = AutentificareForm(request)
+
+    return render(request, "website_magazin/autentificare.html", {
+        "formular": formular
+    })
+
+# LABORATORUL 6 - TASK 2, CERINTA 4: view deconectare
+def deconectare(request):
+    logout(request)
+    return redirect("/")
+
+# LABORATORUL 6 - TASK 2, CERINTA 5: view profil
+def profil(request):
+
+    if not request.user.is_authenticated:
+        return redirect("autentificare")
+
+    utilizator = request.user
+
+    # LABORATORUL 6 - TASK 2, CERINTA 5: date utilizator
+    request.session["date_utilizator"] = {
+        "username": utilizator.username,
+        "nume": utilizator.last_name,
+        "prenume": utilizator.first_name,
+        "email": utilizator.email,
+        "tara": utilizator.tara,
+        "judet": utilizator.judet,
+        "localitate": utilizator.localitate
+    }
+
+    # LABORATORUL 6 - TASK 2, CERINTA 5: date profil
+    try:
+        profil_utilizator = utilizator.profil
+
+        request.session["date_profil"] = {
+            "telefon": profil_utilizator.telefon,
+            "strada": profil_utilizator.strada
+        }
+
+    except Profil.DoesNotExist:
+        request.session["date_profil"] = None
+
+    return render(request, "website_magazin/profil.html", {
+        "date_utilizator": request.session["date_utilizator"],
+        "date_profil": request.session["date_profil"]
+    })
+
+# LABORATORUL 6 - TASK 2, CERINTA 5: view schimbare parola
+def schimba_parola(request):
+
+    if not request.user.is_authenticated:
+        return redirect("autentificare")
+
+    if request.method == "POST":
+        formular = PasswordChangeForm(
+            user=request.user,
+            data=request.POST
+        )
+
+        if formular.is_valid():
+            formular.save()
+            update_session_auth_hash(request, request.user)
+            return redirect("profil")
+
+    else:
+        formular = PasswordChangeForm(user=request.user)
+
+    return render(request, "website_magazin/schimba_parola.html", {
+        "formular": formular
+    })
+
+# LABORATORUL 6 - TASK 2, CERINTA 5: view modificare date
+def modificare_date(request):
+
+    if not request.user.is_authenticated:
+        return redirect("autentificare")
+
+    if request.method == "POST":
+        formular = ModificareDateForm(
+            request.POST,
+            instance=request.user
+        )
+
+        if formular.is_valid():
+            formular.save()
+            return redirect("profil")
+
+    else:
+        formular = ModificareDateForm(instance=request.user)
+
+    return render(request, "website_magazin/modificare_date.html", {
         "formular": formular
     })

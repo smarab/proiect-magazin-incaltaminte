@@ -4,6 +4,38 @@ from django.utils import timezone
 from django.core.validators import MinValueValidator, MaxValueValidator
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 2: Generarea URL produselor
 from django.urls import reverse
+# LABORATORUL 6 - TASK 2 - CERINTA 2: importuri utilizator
+from django.conf import settings
+from django.contrib.auth.models import AbstractUser
+
+
+# LABORATORUL 6 - TASK 2 - CERINTA 2 - model utilizator
+class Utilizator(AbstractUser):
+    REQUIRED_FIELDS = ["email", "tara", "judet", "localitate"]
+    tara = models.CharField(max_length=60)
+    judet = models.CharField(max_length=60)
+    localitate = models.CharField(max_length=100)
+
+# LABORATORUL 6 - TASK 2 - CERINTA 2 - model profil
+class Profil(models.Model):
+
+    id_profil = models.AutoField(primary_key=True)
+    utilizator = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="profil",
+        db_column="utilizator_id"
+    )
+    telefon = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True
+    )
+    strada = models.CharField(
+        max_length=150,
+        blank=True,
+        null=True
+    )
 
 # LAB 3 - TASK 1
 # MODEL 1: CATEGORIE
@@ -526,8 +558,132 @@ class Departament(models.Model):
         unique=True
     )
 
+    # LABORATORUL 6 - TASK 2 - CERINTA 2 - sef optional
+    sef = models.ForeignKey(
+        "Angajat",
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name="departamente_conduse",
+        db_column="sef_id"
+    )
+
     def __str__(self):
         return self.nume
+
+# LABORATORUL 6 - TASK 2 - CERINTA 2 - model angajat
+class Angajat(models.Model):
+
+    id_angajat = models.AutoField(primary_key=True)
+
+    utilizator = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="angajat",
+        db_column="utilizator_id"
+    )
+
+    departament = models.ForeignKey(
+        Departament,
+        on_delete=models.PROTECT,
+        related_name="angajati",
+        db_column="departament_id"
+    )
+
+    functie = models.CharField(max_length=100)
+
+    data_angajare = models.DateField()
+
+# LABORATORUL 6 - TASK 2 - CERINTA 2 - model comanda
+class Comanda(models.Model):
+
+    id_comanda = models.AutoField(primary_key=True)
+    utilizator = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="comenzi",
+        db_column="utilizator_id"
+    )
+# LABORATORUL 6 - TASK 2 - CERINTA 2 - completare model comanda
+    produse = models.ManyToManyField(
+        "Produs",
+        through="DetaliuComanda",
+        related_name="comenzi"
+    )
+
+    data_inregistrare = models.DateTimeField(
+        default=timezone.now
+    )
+    prin_curier = models.BooleanField()
+    status = models.CharField(max_length=30)
+
+# LABORATORUL 6 - TASK 2 - CERINTA 2 - model detaliu comanda
+class DetaliuComanda(models.Model):
+
+    id_detaliu = models.AutoField(primary_key=True)
+
+    comanda = models.ForeignKey(
+        Comanda,
+        on_delete=models.CASCADE,
+        related_name="detalii",
+        db_column="comanda_id"
+    )
+
+    produs = models.ForeignKey(
+        Produs,
+        on_delete=models.CASCADE,
+        related_name="detalii_comenzi",
+        db_column="produs_id"
+    )
+    cantitate = models.IntegerField()
+
+# LABORATORUL 6 - TASK 2 - CERINTA 2 - model review
+class Review(models.Model):
+    id_review = models.AutoField(primary_key=True)
+    utilizator = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="reviewuri",
+        db_column="utilizator_id"
+    )
+    produs = models.ForeignKey(
+        Produs,
+        on_delete=models.CASCADE,
+        related_name="reviewuri",
+        db_column="produs_id"
+    )
+    titlu = models.CharField(max_length=200)
+    comentariu = models.TextField()
+
+# LABORATORUL 6 - TASK 2 - CERINTA 2 - model voucher
+class Voucher(models.Model):
+    id_voucher = models.AutoField(primary_key=True)
+    utilizator = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="vouchere",
+        db_column="utilizator_id"
+    )
+    cod = models.CharField(max_length=50)
+    procent_reducere = models.DecimalField(max_digits=5, decimal_places=2)
+    data_expirare = models.DateField()
+
+# LABORATORUL 6 - TASK 2 - CERINTA 2 - model produs favorit
+class ProdusFavorit(models.Model):
+    id_favorit = models.AutoField(primary_key=True)
+    utilizator = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="produse_favorite",
+        db_column="utilizator_id"
+    )
+    produs = models.ForeignKey(
+        Produs,
+        on_delete=models.CASCADE,
+        related_name="utilizatori_favoriti",
+        db_column="produs_id"
+    )
+    data_adaugare = models.DateTimeField(auto_now_add=True)
 
 # LABORATORUL 5 - TASK 3, CERINTA 1.G: model tip mesaj
 class TipMesaj(models.Model):

@@ -1,0 +1,39 @@
+{% extends "website_magazin/baza.html" %}
+
+{% block continut %}
+
+<h2>Profilul meu</h2>
+
+<!-- LABORATORUL 6 - TASK 2, CERINTA 5: afisare date utilizator -->
+<h3>Date personale</h3>
+
+<p>Username: {{ date_utilizator.username }}</p>
+<p>Prenume: {{ date_utilizator.prenume }}</p>
+<p>Nume: {{ date_utilizator.nume }}</p>
+<p>Email: {{ date_utilizator.email }}</p>
+<p>Tara: {{ date_utilizator.tara }}</p>
+<p>Judet: {{ date_utilizator.judet }}</p>
+<p>Localitate: {{ date_utilizator.localitate }}</p>
+
+<!-- LABORATORUL 6 - TASK 2, CERINTA 5: afisare date profil -->
+<h3>Date profil</h3>
+
+{% if date_profil %}
+    <p>Telefon: {{ date_profil.telefon }}</p>
+    <p>Strada: {{ date_profil.strada }}</p>
+{% else %}
+    <p>Nu exista date suplimentare in profil.</p>
+{% endif %}
+
+<!-- LABORATORUL 6 - TASK 2 - CERINTA 5: linkuri modificare date -->
+<h3>Administrare cont</h3>
+
+<p>
+    <a href="{% url 'schimba_parola' %}">Schimba parola</a>
+</p>
+
+<p>
+    <a href="{% url 'modificare_date' %}">Modifica datele personale</a>
+</p>
+
+{% endblock %}

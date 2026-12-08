@@ -33,4 +33,15 @@ urlpatterns = [
     path("livrare_retururi", views.pagina_in_constructie, name="livrare_retururi"),
     # LABORATORUL 5 - TASK 4, CERINTA 1: ruta adaugare produs
     path("adaugare_produs", views.adaugare_produs, name="adaugare_produs"),
+    # LABORATORUL 6 - TASK 2, CERINTA 3: ruta inregistrare
+    path("inregistrare", views.inregistrare, name="inregistrare"),
+    # LABORATORUL 6 - TASK 2, CERINTA 4: rutele autentificare si logout
+    path("autentificare", views.autentificare, name="autentificare"),
+    path("deconectare", views.deconectare, name="deconectare"),
+    # LABORATORUL 6 - TASK 2, CERINTA 5: ruta profil
+    path("profil", views.profil, name="profil"),
+    # LABORATORUL 6 - TASK 2, CERINTA 5: ruta schimbare parola
+    path("schimba_parola", views.schimba_parola, name="schimba_parola"),
+    # LABORATORUL 6 - TASK 2, CERINTA 5: ruta modificare date
+    path("modificare_date", views.modificare_date, name="modificare_date"),
 ]

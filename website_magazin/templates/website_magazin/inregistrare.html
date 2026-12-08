@@ -1,0 +1,16 @@
+{% extends "website_magazin/baza.html" %}
+
+{% block continut %}
+
+<h2>Inregistrare cont</h2>
+
+<!-- LABORATORUL 6 - TASK 2, CERINTA 3: formular inregistrare -->
+<form method="post">
+    {% csrf_token %}
+
+    {{ formular.as_p }}
+
+    <button type="submit">Inregistreaza-te</button>
+</form>
+
+{% endblock %}

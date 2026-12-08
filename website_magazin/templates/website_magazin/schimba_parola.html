@@ -1,0 +1,15 @@
+{% extends "website_magazin/baza.html" %}
+
+{% block continut %}
+
+<h2>Schimbarea parolei</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ formular.as_p }}
+
+    <button type="submit">Schimba parola</button>
+</form>
+
+{% endblock %}

@@ -171,3 +171,6 @@ from django.contrib.messages import constants as messages
 
 # LABORATOR 5 - TASK 1 - nivel minim mesaje
 MESSAGE_LEVEL = messages.DEBUG
+
+# LABORATORUL 6 - TASK 2 - CERINTA 2 - model utilizator
+AUTH_USER_MODEL = 'website_magazin.Utilizator'

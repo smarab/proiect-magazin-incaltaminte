@@ -10,6 +10,9 @@ from .models import Departament, TipMesaj
 from datetime import date
 # LABORATORUL 5 - TASK 3, CERINTA 2.b, 2.d, 2.i: expresii regulate
 import re
+# LABORATORUL 6 - TASK 2 - CERINTA 3, 4: import formular utilizator & modele utilizator profil, import formular autentificare
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from .models import Utilizator, Profil
 
 # LABORATORUL 5 - TASK 2, CERINTA 1: formular filtrare produse
 class FiltrareProduseForm(forms.Form):
@@ -807,3 +810,162 @@ class AdaugareProdusForm(forms.ModelForm):
                 )
 
         return cleaned_data
+
+# LABORATORUL 6 - TASK 2 - CERINTA 3: formular inregistrare
+class InregistrareForm(UserCreationForm):
+
+    # LABORATORUL 6 - TASK 2 - CERINTA 3: campuri profil optionale
+    telefon = forms.CharField(
+        required=False,
+        max_length=20,
+        label="Telefon"
+    )
+
+    strada = forms.CharField(
+        required=False,
+        max_length=150,
+        label="Strada"
+    )
+
+    # LABORATORUL 6 - TASK 2 - CERINTA 3: configurare model
+    class Meta:
+        model = Utilizator
+        fields = (
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+            "tara",
+            "judet",
+            "localitate"
+        )
+
+    # LABORATORUL 6 - TASK 2 - CERINTA 3: validare tara
+    def clean_tara(self):
+        tara = self.cleaned_data.get("tara")
+
+        if len(tara) < 2:
+            raise forms.ValidationError(
+                "Tara trebuie sa contina minimum 2 caractere."
+            )
+
+        return tara
+
+    # LABORATORUL 6 - TASK 2 - CERINTA 3: validare judet
+    def clean_judet(self):
+        judet = self.cleaned_data.get("judet")
+
+        if len(judet) < 2:
+            raise forms.ValidationError(
+                "Judetul trebuie sa contina minimum 2 caractere."
+            )
+
+        return judet
+
+    # LABORATORUL 6 - TASK 2 - CERINTA 3: validare localitate
+    def clean_localitate(self):
+        localitate = self.cleaned_data.get("localitate")
+
+        if len(localitate) < 2:
+            raise forms.ValidationError(
+                "Localitatea trebuie sa contina minimum 2 caractere."
+            )
+
+        return localitate
+
+    # LABORATORUL 6 - TASK 2 - CERINTA 3: salvare profil
+    def save(self, commit=True):
+        utilizator = super().save(commit=False)
+
+        if commit:
+            utilizator.save()
+
+            telefon = self.cleaned_data.get("telefon")
+            strada = self.cleaned_data.get("strada")
+
+            if telefon or strada:
+                Profil.objects.create(
+                    utilizator=utilizator,
+                    telefon=telefon or None,
+                    strada=strada or None
+                )
+
+        return utilizator
+
+# LABORATORUL 6 - TASK 2 - CERINTA 4: formular autentificare
+class AutentificareForm(AuthenticationForm):
+
+    # LABORATORUL 6 - TASK 2 - CERINTA 4: checkbox mentinere autentificare
+    ramane_logat = forms.BooleanField(
+        required=False,
+        initial=False,
+        label="Pastreaza-ma logat timp de o zi"
+    )
+
+# LABORATORUL 6 - TASK 2 - CERINTA 5: formular modificare date personale
+class ModificareDateForm(forms.ModelForm):
+
+    # LABORATORUL 6 - TASK 2 - CERINTA 5: campuri profil optionale
+    telefon = forms.CharField(
+        required=False,
+        max_length=20,
+        label="Telefon"
+    )
+
+    strada = forms.CharField(
+        required=False,
+        max_length=150,
+        label="Strada"
+    )
+
+    # LABORATORUL 6 - TASK 2 - CERINTA 5: configurare model
+    class Meta:
+        model = Utilizator
+        fields = (
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+            "tara",
+            "judet",
+            "localitate"
+        )
+
+    # LABORATORUL 6 - TASK 2 - CERINTA 5: preluare date profil
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.instance and self.instance.pk:
+            try:
+                profil_utilizator = self.instance.profil
+                self.fields["telefon"].initial = profil_utilizator.telefon
+                self.fields["strada"].initial = profil_utilizator.strada
+
+            except Profil.DoesNotExist:
+                pass
+
+    # LABORATORUL 6 - TASK 2 - CERINTA 5: salvare date profil
+    def save(self, commit=True):
+        utilizator = super().save(commit=commit)
+
+        if commit:
+            telefon = self.cleaned_data.get("telefon")
+            strada = self.cleaned_data.get("strada")
+
+            try:
+                profil_utilizator = utilizator.profil
+
+            except Profil.DoesNotExist:
+                if telefon or strada:
+                    Profil.objects.create(
+                        utilizator=utilizator,
+                        telefon=telefon or None,
+                        strada=strada or None
+                    )
+
+            else:
+                profil_utilizator.telefon = telefon or None
+                profil_utilizator.strada = strada or None
+                profil_utilizator.save()
+
+        return utilizator
