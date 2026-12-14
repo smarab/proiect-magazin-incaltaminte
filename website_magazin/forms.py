@@ -814,6 +814,12 @@ class AdaugareProdusForm(forms.ModelForm):
 # LABORATORUL 6 - TASK 2 - CERINTA 3: formular inregistrare
 class InregistrareForm(UserCreationForm):
 
+    # LABORATOR 7 - TASK 1 - CERINTA 1: email obligatoriu
+    email = forms.EmailField(
+        required=True,
+        label="Email"
+    )
+
     # LABORATORUL 6 - TASK 2 - CERINTA 3: campuri profil optionale
     telefon = forms.CharField(
         required=False,

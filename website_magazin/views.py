@@ -1474,7 +1474,7 @@ def autentificare(request):
 
         else:
 
-            if username and request.POST.get("password"):
+            if username:
 
                 # LABORATOR 7 - TASK 4 - WARNING: autentificare esuata
                 logger_warning.warning(
