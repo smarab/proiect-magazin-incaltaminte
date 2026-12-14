@@ -4,13 +4,59 @@
 
 <h2>Autentificare</h2>
 
+{% if cont_blocat %}
+
+<!-- LABORATOR 7 - TASK 3 - CERINTA 1.6: afisare blocare cont -->
+
+<div>
+    <p>Contul tau este temporar blocat.</p>
+
+    <p>
+        Deblocarea automata va avea loc la:
+        <strong>{{ blocat_pana_la|date:"d.m.Y, H:i" }}</strong>.
+    </p>
+
+    <p>Poti solicita si deblocarea contului prin e-mail.</p>
+
+    <!-- LABORATOR 7 - TASK 3 - CERINTA 1.5: solicitare deblocare -->
+
+    <form method="post" action="{% url 'solicita_deblocare' %}">
+        {% csrf_token %}
+
+        <input type="hidden" name="username" value="{{ username_blocat }}">
+
+        <button type="submit">Solicita deblocarea prin e-mail</button>
+    </form>
+</div>
+
+{% endif %}
+
 <!-- LABORATORUL 6 - TASK 2 - CERINTA 4: formular autentificare -->
+
 <form method="post">
+
     {% csrf_token %}
 
     {{ formular.as_p }}
 
     <button type="submit">Autentificare</button>
+
 </form>
+
+{% if poate_retrimite_email %}
+
+<!-- LABORATOR 7 - TASK 1 - CERINTA 9 - retrimitere email -->
+
+<form method="post" action="{% url 'retrimite_email_confirmare' %}" style="margin-top: 15px;">
+
+    {% csrf_token %}
+
+    <input type="hidden" name="username" value="{{ username_neconfirmat }}">
+
+    <button type="submit">Retrimite emailul de confirmare</button>
+
+</form>
+
+{% endif %}
 
 {% endblock %}

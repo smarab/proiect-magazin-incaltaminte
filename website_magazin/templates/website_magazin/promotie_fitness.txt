@@ -1,0 +1,13 @@
+Subiect: {{ subiect }}
+
+Buna!
+
+Avem o oferta speciala pentru tine!
+
+Descopera promotia {{ nume_promotie }}, dedicata categoriei Fitness, si bucura-te de incaltaminte sport potrivita antrenamentelor tale.
+
+{{ mesaj }}
+
+Promotia este valabila pana la data de {{ data_expirare }}.
+
+Te asteptam pe KomfortSchuhe!

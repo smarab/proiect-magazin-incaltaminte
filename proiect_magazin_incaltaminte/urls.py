@@ -25,7 +25,9 @@ from django.conf.urls.static import static
 # LABORATORUL 1 - CERINTA 2: Rutele proiectului
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('website_magazin.urls')),
+    # path('', include('website_magazin.urls')),
+    # LABORATOR 7 - TASK 1 - CERINTA 5 - prefix aplicatie
+    path('aplicatie/', include('website_magazin.urls')),
 ]
 
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Servirea fisierelor media

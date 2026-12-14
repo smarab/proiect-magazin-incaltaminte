@@ -44,4 +44,14 @@ urlpatterns = [
     path("schimba_parola", views.schimba_parola, name="schimba_parola"),
     # LABORATORUL 6 - TASK 2, CERINTA 5: ruta modificare date
     path("modificare_date", views.modificare_date, name="modificare_date"),
+    # LABORATORUL 7 - TASK 1 - CERINTA 5 - ruta confirmare
+    path("confirma_mail/<str:cod>/", views.confirma_mail, name="confirma_mail"),
+    # LABORATOR 7 - TASK 1 - CERINTA 9 - ruta retrimitere email
+    path("retrimite_email_confirmare/", views.retrimite_email_confirmare, name="retrimite_email_confirmare"),
+    # LABORATOR 7 - TASK 3 - CERINTA 1.5: ruta solicitare deblocare
+    path("solicita_deblocare/", views.solicita_deblocare, name="solicita_deblocare"),
+    # LABORATOR 7 - TASK 3 - CERINTA 1.7: ruta confirmare deblocare
+    path("deblocheaza_cont/<str:cod>/", views.deblocheaza_cont, name="deblocheaza_cont"),
+    # LABORATOR 7 - TASK 2 - CERINTA 7: ruta pagina promotii
+    path("promotii", views.promotii, name="promotii"),
 ]

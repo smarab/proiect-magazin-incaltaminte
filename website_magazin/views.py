@@ -1,8 +1,8 @@
 from django.shortcuts import render
 # LABORATORUL 1 - CERINTA 2, 3: Raspunsuri HTTP
 from django.http import HttpResponse
-# LABORATORUL 1 - CERINTA 3, 4: Data si ora
-from datetime import datetime
+# LABORATORUL 1 - CERINTA 3, 4: Data si ora     # LABORATOR 7 - TASK 1 - CERINTA 10 - import timedelta
+from datetime import datetime, timedelta
 # LABORATORUL 1 - CERINTA 6: Parsare URL
 from urllib.parse import urlparse
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Importarea modelului Produs
@@ -22,6 +22,8 @@ from django.db.models import Q
 from django import forms
 # LABORATORUL 5 - TASK 3, CERINTA 1: import formular contact
 from .forms import ContactForm
+# LABORATOR 7 - TASK 2 - CERINTA 7: import formular promotii
+from .forms import PromotieForm
 # LABORATORUL 5 - TASK 3, CERINTA 1.G: import tipuri mesaje
 from .models import TipMesaj
 # LABORATORUL 5 - TASK 3, CERINTA 1.M: generare cod
@@ -54,7 +56,32 @@ from .forms import ModificareDateForm
 from .models import Profil
 # LABORATORUL 6 - TASK 2, CERINTA 5: import formular parola
 from django.contrib.auth.forms import PasswordChangeForm
+# LABORATORUL 7 - TASK 1 - CERINTA 5 - import utilizator
+from .models import Utilizator
+# LABORATOR 7 - TASK 2 - CERINTA 2: import model vizualizare
+from .models import Vizualizare
+# LABORATOR 7 - TASK 2 - CERINTA 8: import model promotie
+from .models import Promotie
+# LABORATOR 7 - TASK 3 - CERINTA 1.3: import model incercari
+from .models import IncercareAutentificare
+# LABORATOR 7 - TASK 1 - importuri, trimitere mail, TASK 3 - CERINTA 1.1: notificare administratori
+from django.core.mail import EmailMultiAlternatives, mail_admins
+from django.template.loader import render_to_string
+from django.urls import reverse
+from email.mime.image import MIMEImage
+# LABORATOR 7 - TASK 2 - CERINTA 9: import trimitere multipla
+from django.core.mail import send_mass_mail
+# LABORATOR 7 - TASK 1 - CERINTA 10 - import data generare
+from django.utils import timezone
+# LABORATOR 7 - TASK 4
+import logging
 
+# LABORATOR 7 - TASK 4 - CERINTA 2: definire logger-e
+logger_debug = logging.getLogger('website_magazin.debug')
+logger_info = logging.getLogger('website_magazin.info')
+logger_warning = logging.getLogger('website_magazin.warning')
+logger_error = logging.getLogger('website_magazin.error')
+logger_critical = logging.getLogger('website_magazin.critical')
 
 
 # LABORATORUL 1 - CERINTA 7: Liste mutate din cerinta 3
@@ -481,6 +508,13 @@ def produse(request, nume_categorie=None):
     accesare = Accesare(url, ip_client, parametri)
     accesari.append(accesare)
 
+    # LABORATOR 7 - TASK 4 - DEBUG: parametri afisare produse
+    logger_debug.debug(
+        "Afisare lista produse: categorie=%s, parametri=%s",
+        nume_categorie,
+        request.GET.dict()
+    )
+
     # LABORATORUL 4 - TASK QUERYSETS, CERINTA 3: Preluarea parametrilor de sortare
     sort = request.GET.get("sort")
     coloana = request.GET.get("coloana")
@@ -739,11 +773,33 @@ def detalii_produs(request, id_produs):
     # Produse inexistente
     try:
         produs = Produs.objects.get(id_produs=id_produs)
+
+        # LABORATOR 7 - TASK 4 - DEBUG: incarcare detalii produs
+        logger_debug.debug(
+            "Afisare detalii produs: id_produs=%s",
+            id_produs
+        )
+
     except Produs.DoesNotExist:
         return render(request, "website_magazin/eroare_produs.html", status=404)
 
     # return render(request, "website_magazin/produs.html", {
     #     "produs": produs
+
+    # LABORATOR 7 - TASK 2 - CERINTA 2: salvare vizualizare produs
+    if request.user.is_authenticated:
+        Vizualizare.objects.create(
+            utilizator=request.user,
+            produs=produs
+        )
+
+        # LABORATOR 7 - TASK 2 - CERINTA 4: stergere vizualizare veche
+        vizualizari = Vizualizare.objects.filter(
+            utilizator=request.user
+        ).order_by("data_vizualizarii")
+
+        if vizualizari.count() > settings.NUMAR_MAXIM_VIZUALIZARI:
+            vizualizari.first().delete()
 
     # 3 produse din acceasi categorie
     K = 3
@@ -911,6 +967,110 @@ def contact(request):
         "tipuri_mesaje": tipuri_mesaje
     })
 
+# # LABORATOR 7 - TASK 2 - CERINTA 7: afisare formular promotii
+# def promotii(request):
+
+#     formular = PromotieForm()
+
+#     return render(request, "website_magazin/promotii.html", {
+#         "formular": formular
+#     })
+
+
+
+# LABORATOR 7 - TASK 2 - CERINTELE 8, 9: procesare promotii
+def promotii(request):
+
+    if request.method == "POST":
+        formular = PromotieForm(request.POST)
+
+        if formular.is_valid():
+
+            # LABORATOR 7 - TASK 2 - CERINTA 8: salvare promotie
+            promotie = Promotie.objects.create(
+                nume=formular.cleaned_data["nume"],
+                data_expirare=timezone.now() + timedelta(
+                    days=formular.cleaned_data["timp_promotie"]
+                ),
+                subiect=formular.cleaned_data["subiect"],
+                mesaj=formular.cleaned_data["mesaj"]
+            )
+
+            categorii = formular.cleaned_data["categorii"]
+            promotie.categorii.set(categorii)
+
+            # LABORATOR 7 - TASK 2 - CERINTA 8: prag vizualizari
+            K = 2
+
+            # LABORATOR 7 - TASK 2 - CERINTA 8: grupare utilizatori
+            utilizatori_pe_categorie = {}
+
+            for categorie in categorii:
+                utilizatori_eligibili = []
+
+                for utilizator in Utilizator.objects.all():
+                    numar_vizualizari = Vizualizare.objects.filter(
+                        utilizator=utilizator,
+                        produs__categorie=categorie
+                    ).count()
+
+                    if numar_vizualizari >= K:
+                        utilizatori_eligibili.append(utilizator)
+
+                utilizatori_pe_categorie[categorie.nume] = utilizatori_eligibili
+
+            # LABORATOR 7 - TASK 2 - CERINTA 9: alegere sabloane
+            sabloane = {
+                "Fitness": "website_magazin/promotie_fitness.txt",
+                "Outdoor": "website_magazin/promotie_outdoor.txt"
+            }
+
+
+            # LABORATOR 7 - TASK 2 - CERINTA 9: pregatire emailuri
+            lista_emailuri = []
+
+            for categorie in categorii:
+
+                destinatari = [
+                    utilizator.email
+                    for utilizator in utilizatori_pe_categorie[categorie.nume]
+                    if utilizator.email
+                ]
+
+                if destinatari:
+                    context = {
+                        "subiect": promotie.subiect,
+                        "mesaj": promotie.mesaj,
+                        "nume_promotie": promotie.nume,
+                        "data_expirare": promotie.data_expirare.strftime("%d.%m.%Y")
+                    }
+
+                    mesaj_email = render_to_string(
+                        sabloane[categorie.nume],
+                        context
+                    )
+
+                    lista_emailuri.append((
+                        promotie.subiect,
+                        mesaj_email,
+                        settings.DEFAULT_FROM_EMAIL,
+                        destinatari
+                    ))
+
+            # LABORATOR 7 - TASK 2 - CERINTA 9: trimitere emailuri
+            send_mass_mail(lista_emailuri)
+
+            return redirect("promotii")
+
+    else:
+        formular = PromotieForm()
+
+    return render(request, "website_magazin/promotii.html", {
+        "formular": formular
+    })
+
+
+
 # LABORATORUL 5 - TASK 3, CERINTA 5.e: afisare mesaje
 def mesaje(request):
     url = request.build_absolute_uri()
@@ -981,7 +1141,57 @@ def adaugare_produs(request):
             produs.pret = pret_achizitie + adaos_comercial
 
             # LABORATORUL 5 - TASK 4, CERINTA 10: salvare finala
-            produs.save()
+            # produs.save()
+
+            # LABORATOR 7 - TASK 3 - CERINTA 3: tratare exceptii
+            try:
+                # raise Exception("Eroare de test pentru notificarea administratorilor") - pt test
+                produs.save()
+
+            except Exception as eroare:
+
+                # LABORATOR 7 - TASK 4 - ERROR: salvare produs
+                logger_error.error(
+                    "Eroare la salvarea produsului: %s",
+                    eroare
+                )
+
+                subiect = "Eroare la adaugarea unui produs - KomfortSchuhe"
+
+                mesaj = (
+                    "A aparut o eroare la salvarea unui produs in baza de date.\n"
+                    f"Tip eroare: {type(eroare).__name__}\n"
+                    f"Detalii: {eroare}"
+                )
+
+                html = f"""
+                <html>
+                <body>
+                    <h1 style="color: red;">{escape(subiect)}</h1>
+
+                    <p>A aparut o eroare la salvarea unui produs.</p>
+
+                    <div style="background-color: red; color: white; padding: 10px;">
+                        {escape(type(eroare).__name__)}: {escape(str(eroare))}
+                    </div>
+                </body>
+                </html>
+                """
+
+                mail_admins(
+                    subject=subiect,
+                    message=mesaj,
+                    html_message=html
+                )
+
+                messages.error(
+                    request,
+                    "Produsul nu a putut fi salvat din cauza unei erori tehnice. Administratorii au fost notificati."
+                )
+
+                return render(request, "website_magazin/adaugare_produs.html", {
+                    "formular": formular
+                })
 
             return redirect("adaugare_produs")
 
@@ -992,14 +1202,137 @@ def adaugare_produs(request):
         "formular": formular
     })
 
+
+# LABORATORUL 7 - TASK 1 - CERINTELE 3, 4: trimitere email confirmare
+def trimite_email_confirmare(request, utilizator):
+
+    # LABORATORUL 7 - TASK 1 - CERINTA 3: generare link
+    link_confirmare = request.build_absolute_uri(
+        reverse("confirma_mail", kwargs={"cod": utilizator.cod})
+    )
+
+    context = {
+        "nume": utilizator.last_name,
+        "prenume": utilizator.first_name,
+        "username": utilizator.username,
+        "link_confirmare": link_confirmare
+    }
+
+    continut_html = render_to_string(
+        "website_magazin/email_confirmare.html",
+        context
+    )
+
+    email = EmailMultiAlternatives(
+        subject="Confirma adresa de email - KomfortSchuhe",
+        body=f"Buna ziua, {utilizator.first_name}! Acceseaza linkul pentru confirmarea adresei de email: {link_confirmare}",
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[utilizator.email]
+    )
+
+    email.attach_alternative(continut_html, "text/html")
+
+    # LABORATORUL 7 - TASK 1 - CERINTA 4: atasare logo
+    with open(settings.BASE_DIR / "website_magazin" / "static" / "website_magazin" / "imagini" / "logo.jpg", "rb") as fisier:
+        logo = MIMEImage(fisier.read())
+
+    logo.add_header("Content-ID", "<logo_site>")
+    logo.add_header("Content-Disposition", "inline", filename="logo.jpg")
+
+    email.attach(logo)
+    # email.send()
+    try:
+        email.send()
+
+    except Exception as eroare:
+
+        # LABORATOR 7 - TASK 4 - ERROR: trimitere email
+        logger_error.error(
+            "Eroare la trimiterea emailului de confirmare pentru utilizatorul %s: %s",
+            utilizator.username,
+            eroare
+        )
+
+        raise
+
+
+
+
 # LABORATORUL 6 - TASK 2 - CERINTA 3: view inregistrare utilizator
 def inregistrare(request):
 
     if request.method == "POST":
         formular = InregistrareForm(request.POST)
 
+        # LABORATOR 7 - TASK 3 - CERINTA 2: blocare username admin
+        username_incercat = request.POST.get("username", "").strip()
+
+        if username_incercat.casefold() == "admin":
+            email_incercare = request.POST.get("email", "").strip()
+
+            # LABORATOR 7 - TASK 4 - CRITICAL: username rezervat
+            logger_critical.critical(
+                "Incercare de inregistrare cu username-ul rezervat admin. Email: %s",
+                email_incercare
+            )
+
+            # Notificare administratori
+            subiect = "Cineva incearca sa ne preia site-ul"
+
+            mesaj = (
+            "A fost detectata o incercare de inregistrare "
+            "cu username-ul rezervat 'admin'.\n"
+            f"Adresa de e-mail folosita: {email_incercare}"
+            )
+
+            html = f"""
+            <html>
+            <body>
+                <h1 style="color: red;">{escape(subiect)}</h1>
+                <p>
+                    A fost detectata o incercare de inregistrare
+                    cu username-ul rezervat 'admin'.
+                </p>
+
+            <p>Adresa de e-mail folosita: {escape(email_incercare)}</p>
+            </body>
+            </html>
+            """
+
+            mail_admins(
+                subject=subiect,
+                message=mesaj,
+                html_message=html
+            )
+
+            # Afisare eroare in formular
+            formular.add_error(
+                "username",
+                "Nu poti folosi username-ul 'admin'."
+            )
+
         if formular.is_valid():
-            formular.save()
+
+            # LABORATOR 7 - TASK 1 - CERINTA 2 - generare cod
+            caractere = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+            formular.instance.cod = "".join(
+                random.choice(caractere) for i in range(16)
+            )
+
+            # LABORATOR 7 - TASK 1 - CERINTA 10 - salvare data generare
+            formular.instance.cod_generat_la = timezone.now()
+
+            utilizator = formular.save()
+
+            # LABORATOR 7 - TASK 4 - INFO: inregistrare utilizator
+            logger_info.info(
+                "Utilizator inregistrat: %s",
+                utilizator.username
+            )
+
+            # LABORATOR 7 - TASK 1 - CERINTELE 3, 4 - trimitere email
+            trimite_email_confirmare(request, utilizator)
+
             return redirect("autentificare")
 
     else:
@@ -1009,17 +1342,129 @@ def inregistrare(request):
         "formular": formular
     })
 
-# LABORATORUL 6 - TASK 2, CERINTA 4: view autentificare
+
+# # LABORATORUL 6 - TASK 2, CERINTA 4: view autentificare
+# def autentificare(request):
+
+#     if request.method == "POST":
+#         formular = AutentificareForm(request, data=request.POST)
+
+#         if formular.is_valid():
+#             utilizator = formular.get_user()
+#             # LABORATOR 7 - TASK 1 - CERINTA 8, 9 - verificare email
+#             if not utilizator.email_confirmat:
+#                 messages.error(
+#                     request,
+#                     "Trebuie sa confirmi adresa de email inainte de autentificare."
+#                 )
+#                 return render(request, "website_magazin/autentificare.html", {
+#                     "formular": formular,
+#                     "poate_retrimite_email": True,
+#                     "username_neconfirmat": utilizator.username
+#                 })
+
+#             login(request, utilizator)
+
+#             # LABORATORUL 6 - TASK 2, CERINTA 4: durata sesiune
+#             if formular.cleaned_data["ramane_logat"]:
+#                 request.session.set_expiry(86400)
+#             else:
+#                 request.session.set_expiry(0)
+
+#             return redirect("profil")
+
+#     else:
+#         formular = AutentificareForm(request)
+
+#     return render(request, "website_magazin/autentificare.html", {
+#         "formular": formular
+#     })
+
+# LABORATOR 7 - TASK 3 - CERINTELE 1.1-1.10: securizare autentificare
 def autentificare(request):
 
     if request.method == "POST":
+
+        username = request.POST.get("username", "").strip()
+
+        if username:
+            # LABORATOR 7 - TASK 3 - CERINTA 1.10: stergere incercari vechi
+            IncercareAutentificare.objects.filter(
+                username=username,
+                data__lte=timezone.now() - timedelta(
+                    minutes=settings.LOGIN_MIN
+                )
+            ).delete()
+
+            # LABORATOR 7 - TASK 3 - CERINTA 1.4: verificare blocare
+            utilizator_blocat = Utilizator.objects.filter(
+                username=username
+            ).first()
+
+            if utilizator_blocat and utilizator_blocat.blocat_pana_la:
+
+                if utilizator_blocat.blocat_pana_la > timezone.now():
+
+                    # LABORATOR 7 - TASK 4 - WARNING: acces cont blocat
+                    logger_warning.warning(
+                        "Incercare de autentificare pentru cont blocat: username=%s, IP=%s",
+                        username,
+                        request.ip_client
+                    )
+
+                    formular = AutentificareForm(request, data=request.POST)
+
+                    return render(request, "website_magazin/autentificare.html", {
+                        "formular": formular,
+                        "cont_blocat": True,
+                        "blocat_pana_la": utilizator_blocat.blocat_pana_la,
+                        "username_blocat": username
+                    })
+
+                else:
+                    # LABORATOR 7 - TASK 3 - CERINTA 1.4: deblocare automata
+                    utilizator_blocat.blocat_pana_la = None
+                    utilizator_blocat.cod_deblocare = None
+
+                    utilizator_blocat.save(update_fields=[
+                        "blocat_pana_la",
+                        "cod_deblocare"
+                    ])
+
         formular = AutentificareForm(request, data=request.POST)
 
         if formular.is_valid():
+
+
             utilizator = formular.get_user()
+
+            # LABORATOR 7 - TASK 1 - CERINTA 8, 9: verificare email
+            if not utilizator.email_confirmat:
+                messages.error(
+                    request,
+                    "Trebuie sa confirmi adresa de email inainte de autentificare."
+                )
+                return render(request, "website_magazin/autentificare.html", {
+                    "formular": formular,
+                    "poate_retrimite_email": True,
+                    "username_neconfirmat": utilizator.username
+                })
+
+
+            # LABORATOR 7 - TASK 3 - CERINTA 1.9: resetare incercari
+            IncercareAutentificare.objects.filter(
+                username=utilizator.username
+            ).delete()
+
             login(request, utilizator)
 
-            # LABORATORUL 6 - TASK 2, CERINTA 4: durata sesiune
+            # LABORATOR 7 - TASK 4 - INFO: autentificare reusita
+            logger_info.info(
+                "Autentificare reusita: %s",
+                utilizator.username
+            )
+
+            # LABORATORUL 6 - TASK 2 - CERINTA 4: durata sesiune
             if formular.cleaned_data["ramane_logat"]:
                 request.session.set_expiry(86400)
             else:
@@ -1027,12 +1472,242 @@ def autentificare(request):
 
             return redirect("profil")
 
+        else:
+
+            if username and request.POST.get("password"):
+
+                # LABORATOR 7 - TASK 4 - WARNING: autentificare esuata
+                logger_warning.warning(
+                    "Autentificare esuata pentru username: %s, IP: %s",
+                    username,
+                    request.ip_client
+                )
+
+                # LABORATOR 7 - TASK 3 - CERINTA 1.3: salvare incercare
+                IncercareAutentificare.objects.create(
+                    username=username,
+                    ip=request.ip_client
+                )
+
+                numar_incercari = IncercareAutentificare.objects.filter(
+                    username=username
+                ).count()
+
+                # LABORATOR 7 - TASK 3 - CERINTA 1.4: suspendare cont
+                if numar_incercari > settings.LOGIN_K2 and utilizator_blocat:
+
+                    utilizator_blocat.blocat_pana_la = timezone.now() + timedelta(
+                        minutes=settings.LOGIN_T
+                    )
+
+                    utilizator_blocat.save(update_fields=[
+                        "blocat_pana_la"
+                    ])
+
+                    # LABORATOR 7 - TASK 4 - CRITICAL: suspendare cont
+                    logger_critical.critical(
+                        "Contul %s a fost suspendat dupa %s incercari esuate. IP: %s",
+                        username,
+                        numar_incercari,
+                        request.ip_client
+                    )
+
+                    return render(request, "website_magazin/autentificare.html", {
+                        "formular": formular,
+                        "cont_blocat": True,
+                        "blocat_pana_la": utilizator_blocat.blocat_pana_la,
+                        "username_blocat": username
+                    })
+
+
+                # LABORATOR 7 - TASK 3 - CERINTA 1.1: notificare administratori
+                if numar_incercari == settings.LOGIN_K1:
+
+                    subiect = "Logari suspecte"
+                    ip = request.ip_client
+
+                    mesaj_admin = (
+                        f"Au fost detectate {numar_incercari} incercari esuate de autentificare.\n"
+                        f"Username: {username}\n"
+                        f"IP: {ip}"
+                    )
+
+                    html_admin = f"""
+                    <html>
+                    <body>
+                        <h1 style="color: red;">{escape(subiect)}</h1>
+                        <p>Au fost detectate {numar_incercari} incercari esuate de autentificare.</p>
+                        <p>Username: {escape(username)}</p>
+                        <p>IP: {escape(ip)}</p>
+                    </body>
+                    </html>
+                    """
+
+                    mail_admins(
+                        subject=subiect,
+                        message=mesaj_admin,
+                        html_message=html_admin
+                    )
+
+                    # LABORATOR 7 - TASK 3 - CERINTA 1.2: notificare utilizator
+                    utilizator = Utilizator.objects.filter(
+                        username=username
+                    ).first()
+
+                    if utilizator and utilizator.email:
+
+                        subiect_user = "Atentionare de securitate"
+
+                        mesaj_user = (
+                            f"Buna, {utilizator.username}!\n\n"
+                            "Au fost detectate mai multe incercari esuate de autentificare "
+                            "pentru contul tau.\n"
+                            "Iti recomandam sa iti schimbi parola."
+                        )
+
+                        html_user = f"""
+                        <html>
+                        <body>
+                            <h1 style="color: red;">{escape(subiect_user)}</h1>
+                            <p>Au fost detectate mai multe incercari esuate de autentificare pentru contul tau.</p>
+                            <p>Iti recomandam sa iti schimbi parola.</p>
+                        </body>
+                        </html>
+                        """
+
+                        email = EmailMultiAlternatives(
+                            subject=subiect_user,
+                            body=mesaj_user,
+                            from_email=settings.DEFAULT_FROM_EMAIL,
+                            to=[utilizator.email]
+                        )
+
+                        email.attach_alternative(html_user, "text/html")
+                        email.send()
+
     else:
         formular = AutentificareForm(request)
 
     return render(request, "website_magazin/autentificare.html", {
         "formular": formular
     })
+
+
+# LABORATOR 7 - TASK 3 - CERINTA 1.5: solicitare deblocare
+def solicita_deblocare(request):
+
+    if request.method == "POST":
+
+        username = request.POST.get("username", "").strip()
+        utilizator = Utilizator.objects.filter(username=username).first()
+
+        if utilizator and utilizator.blocat_pana_la and utilizator.blocat_pana_la > timezone.now():
+
+            if utilizator.email:
+
+                caractere = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+                utilizator.cod_deblocare = "".join(
+                    random.choice(caractere) for i in range(32)
+                )
+
+                utilizator.save(update_fields=["cod_deblocare"])
+
+                link_deblocare = request.build_absolute_uri(
+                    reverse("deblocheaza_cont", kwargs={
+                        "cod": utilizator.cod_deblocare
+                    })
+                )
+
+                data_deblocare = timezone.localtime(
+                    utilizator.blocat_pana_la
+                ).strftime("%d.%m.%Y, %H:%M")
+
+                subiect = "Deblocare cont - KomfortSchuhe"
+
+                mesaj = (
+                    f"Buna, {utilizator.username}!\n\n"
+                    "Pentru a debloca contul, acceseaza linkul de mai jos:\n"
+                    f"{link_deblocare}\n\n"
+                    f"Linkul poate fi folosit o singura data si expira la {data_deblocare}."
+                )
+
+                html = f"""
+                <html>
+                <body>
+                    <h1 style="color: red;">{escape(subiect)}</h1>
+                    <p>Buna, {escape(utilizator.username)}!</p>
+                    <p>Pentru a debloca contul, acceseaza linkul de mai jos:</p>
+                    <p><a href="{escape(link_deblocare)}">cere deblocare</a></p>
+                    <p>Linkul poate fi folosit o singura data si expira la {data_deblocare}.</p>
+                </body>
+                </html>
+                """
+
+                email = EmailMultiAlternatives(
+                    subject=subiect,
+                    body=mesaj,
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    to=[utilizator.email]
+                )
+
+                email.attach_alternative(html, "text/html")
+                email.send()
+
+                messages.success(
+                    request,
+                    "Am trimis un email cu linkul de deblocare."
+                )
+
+            else:
+                messages.error(
+                    request,
+                    "Contul nu are o adresa de email asociata."
+                )
+
+        else:
+            messages.error(
+                request,
+                "Contul nu mai este blocat sau solicitarea nu este valida."
+            )
+
+    return redirect("autentificare")
+
+
+# LABORATOR 7 - TASK 3 - CERINTA 1.7: confirmare deblocare
+def deblocheaza_cont(request, cod):
+
+    utilizator = Utilizator.objects.filter(
+        cod_deblocare=cod
+    ).first()
+
+    if utilizator and utilizator.blocat_pana_la and utilizator.blocat_pana_la > timezone.now():
+
+        utilizator.blocat_pana_la = None
+        utilizator.cod_deblocare = None
+
+        utilizator.save(update_fields=[
+            "blocat_pana_la",
+            "cod_deblocare"
+        ])
+
+        # LABORATOR 7 - TASK 3 - CERINTA 1.4: resetare incercari
+        IncercareAutentificare.objects.filter(
+            username=utilizator.username
+        ).delete()
+
+        messages.success(
+            request,
+            "Contul tau a fost deblocat cu succes."
+        )
+
+    else:
+        messages.error(
+            request,
+            "Linkul de deblocare nu mai este valid sau a expirat."
+        )
+
+    return redirect("autentificare")
+
 
 # LABORATORUL 6 - TASK 2, CERINTA 4: view deconectare
 def deconectare(request):
@@ -1121,3 +1796,66 @@ def modificare_date(request):
     return render(request, "website_magazin/modificare_date.html", {
         "formular": formular
     })
+
+# LABORATOR 7 - TASK 1 - CERINTA 5, 6, 7 - confirmare email
+def confirma_mail(request, cod):
+
+    utilizator = Utilizator.objects.get(cod=cod)
+
+    # LABORATOR 7 - TASK 1 - CERINTA 7 - verificare confirmare
+    if utilizator.email_confirmat:
+        return render(request, "website_magazin/email_confirmat.html", {
+            "deja_confirmat": True
+        })
+
+    # LABORATOR 7 - TASK 1 - CERINTA 10 - verificare expirare
+    if utilizator.cod_generat_la is None or timezone.now() >= utilizator.cod_generat_la + timedelta(hours=24):
+        return render(request, "website_magazin/email_confirmat.html", {
+            "cod_expirat": True,
+            "username_neconfirmat": utilizator.username
+        })
+
+    utilizator.email_confirmat = True
+    utilizator.save()
+
+    return render(request, "website_magazin/email_confirmat.html")
+
+
+# LABORATOR 7 - TASK 1 - CERINTELE 9, 10 - retrimitere email
+def retrimite_email_confirmare(request):
+
+    if request.method == "POST":
+        username = request.POST.get("username")
+
+        try:
+            utilizator = Utilizator.objects.get(username=username)
+
+        except Utilizator.DoesNotExist:
+            messages.error(request, "Utilizatorul nu exista.")
+            return redirect("autentificare")
+
+        # LABORATOR 7 - TASK 1 - CERINTA 10 - verificare expirare
+        data_curenta = timezone.now()
+
+        if (
+            utilizator.cod is None
+            or utilizator.cod_generat_la is None
+            or data_curenta >= utilizator.cod_generat_la + timedelta(hours=24)
+        ):
+            caractere = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+
+            utilizator.cod = "".join(
+                random.choice(caractere) for i in range(16)
+            )
+
+            utilizator.cod_generat_la = data_curenta
+            utilizator.save()
+
+        trimite_email_confirmare(request, utilizator)
+
+        messages.success(
+            request,
+            "Emailul de confirmare a fost retrimis."
+        )
+
+    return redirect("autentificare")

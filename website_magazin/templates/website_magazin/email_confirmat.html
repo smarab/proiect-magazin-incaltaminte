@@ -1,0 +1,47 @@
+
+{% extends "website_magazin/baza.html" %}
+
+{% block continut %}
+
+{% if deja_confirmat %}
+
+<!-- LABORATOR 7 - TASK 1 - CERINTA 7 - mesaj deja confirmat -->
+
+<h2>Adresa de e-mail a fost deja confirmata!</h2>
+
+<p>Contul tau KomfortSchuhe are deja adresa de e-mail confirmata.</p>
+
+{% elif cod_expirat %}
+
+<!-- LABORATOR 7 - TASK 1 - CERINTA 10 - mesaj cod expirat -->
+
+<h2>Linkul de confirmare a expirat!</h2>
+
+<p>Solicita retrimiterea e-mailului pentru a primi un cod nou.</p>
+
+<form method="post" action="{% url 'retrimite_email_confirmare' %}">
+    {% csrf_token %}
+    <input type="hidden" name="username" value="{{ username_neconfirmat }}">
+    <button type="submit">Retrimite emailul de confirmare</button>
+</form>
+
+{% else %}
+
+<!-- LABORATOR 7 - TASK 1 - CERINTA 6 - mesaj bun venit -->
+
+<h2>Adresa de e-mail a fost confirmata!</h2>
+
+<p>Bun venit la KomfortSchuhe!</p>
+
+<p>
+    Contul tau este acum confirmat si poti explora colectia
+    noastra de incaltaminte sport pentru femei si barbati.
+</p>
+
+<p>
+    <a href="{% url 'profil' %}">Acceseaza profilul tau</a>
+</p>
+
+{% endif %}
+
+{% endblock %}

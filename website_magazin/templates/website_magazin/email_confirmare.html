@@ -1,0 +1,41 @@
+
+<!-- LABORATOR 7 - TASK 1 - CERINTA 3 - template confirmare -->
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirmare e-mail</title>
+</head>
+<body>
+    <!-- LABORATOR 7 - TASK 1 - CERINTA 4 - imagine logo -->
+    <img src="cid:logo_site" alt="Logo KomfortSchuhe" width="220">
+    <h1>Bun venit la KomfortSchuhe, {{ prenume }}!</h1>
+
+    <p>Buna, {{ nume }} {{ prenume }}!</p>
+
+    <p>
+        Ne bucuram ca ai ales KomfortSchuhe!
+    </p>
+
+    <p>Datele contului tau:</p>
+
+    <ul>
+        <li>Nume: {{ nume }}</li>
+        <li>Prenume: {{ prenume }}</li>
+        <li>Username: {{ username }}</li>
+    </ul>
+
+    <p>
+        Pentru a confirma adresa de e-mail,
+        acceseaza urmatorul link:
+    </p>
+
+    <p>
+        <a href="{{ link_confirmare }}">
+            Confirma adresa de e-mail
+        </a>
+    </p>
+
+</body>
+</html>

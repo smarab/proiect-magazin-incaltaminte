@@ -142,11 +142,23 @@ MEDIA_URL = '/media/'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+
+# LABORATOR 7 - TASK 1 - configurare SMTP Gmail
 MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": "smtp.gmail.com",
+            "port": 587,
+            "use_tls": True,
+            "username": os.environ["KOMFORTSCHUHE_EMAIL"],
+            "password": os.environ.get("KOMFORTSCHUHE_EMAIL_PASSWORD"),
+        },
     },
 }
+
+DEFAULT_FROM_EMAIL = f"KomfortSchuhe <{os.environ['KOMFORTSCHUHE_EMAIL']}>"
+
 
 # LABORATORUL 2 - TASK 2, CERINTA 6: Datele firmei KomfortSchuhe
 DATE_FIRMA = {
@@ -161,6 +173,9 @@ DATE_FIRMA = {
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Stoc limitat
 STOC_MIN = 5
 
+# LABORATOR 7 - TASK 2 - CERINTA 3: limita vizualizari
+NUMAR_MAXIM_VIZUALIZARI = 5
+
 # # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Numarul implicit de produse afisate pe pagina
 # PROD_PER_PAG = 10
 # LABORATORUL 5 - TASK 2, CERINTA 8: paginare divizibila
@@ -174,3 +189,103 @@ MESSAGE_LEVEL = messages.DEBUG
 
 # LABORATORUL 6 - TASK 2 - CERINTA 2 - model utilizator
 AUTH_USER_MODEL = 'website_magazin.Utilizator'
+
+
+# LABORATOR 7 - TASK 3: administratori site
+ADMINS = [
+    f"KomfortSchuhe <{os.environ['KOMFORTSCHUHE_EMAIL']}>",
+    f"Administrator <{os.environ['ADMIN_EMAIL_2']}>",
+]
+
+# LABORATOR 7 - TASK 3 - CERINTA 1.1: subiect exact
+EMAIL_SUBJECT_PREFIX = ""
+
+# LABORATOR 7 - TASK 3: expeditor administratori
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+# LABORATOR 7 - TASK 3 - CERINTA 1.8: praguri autentificare
+LOGIN_K1 = 3
+LOGIN_K2 = 5
+LOGIN_MIN = 5
+LOGIN_T = 15
+
+
+# LABORATOR 7 - TASK 4 - CERINTA 1: configurare logging
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {funcName} {lineno} {process} {message}',
+            'style': '{',
+        },
+        'simple': {
+            'format': '{levelname} {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'debug_file': {
+            'level': 'DEBUG',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'debug.log',
+            'formatter': 'verbose',
+        },
+        'info_file': {
+            'level': 'INFO',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'info.log',
+            'formatter': 'verbose',
+        },
+        'warning_file': {
+            'level': 'WARNING',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'warning.log',
+            'formatter': 'verbose',
+        },
+        'error_file': {
+            'level': 'ERROR',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'error.log',
+            'formatter': 'verbose',
+        },
+        'critical_file': {
+            'level': 'CRITICAL',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'critical.log',
+            'formatter': 'verbose',
+        },
+        'console': {
+            'level': 'WARNING',
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple',
+        },
+    },
+    'loggers': {
+        'website_magazin.debug': {
+            'handlers': ['debug_file'],
+            'level': 'DEBUG',
+            'propagate': False,
+        },
+        'website_magazin.info': {
+            'handlers': ['info_file'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+        'website_magazin.warning': {
+            'handlers': ['warning_file', 'console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+        'website_magazin.error': {
+            'handlers': ['error_file', 'console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+        'website_magazin.critical': {
+            'handlers': ['critical_file', 'console'],
+            'level': 'CRITICAL',
+            'propagate': False,
+        },
+    },
+}

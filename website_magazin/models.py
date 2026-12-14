@@ -16,6 +16,17 @@ class Utilizator(AbstractUser):
     judet = models.CharField(max_length=60)
     localitate = models.CharField(max_length=100)
 
+    # LABORATOR 7 - TASK 1 - CERINTA 1 - campuri confirmare
+    cod = models.CharField(max_length=100, null=True)
+    email_confirmat = models.BooleanField(default=False, null=False)
+    # LABORATOR 7 - TASK 1 - CERINTA 10 - data generare cod
+    cod_generat_la = models.DateTimeField(null=True, blank=True)
+
+    # LABORATOR 7 - TASK 3 - CERINTA 1.4: data deblocare
+    blocat_pana_la = models.DateTimeField(null=True, blank=True)
+    # LABORATOR 7 - TASK 3 - CERINTA 1.7: token deblocare
+    cod_deblocare = models.CharField(max_length=100, null=True, blank=True)
+
 # LABORATORUL 6 - TASK 2 - CERINTA 2 - model profil
 class Profil(models.Model):
 
@@ -457,6 +468,24 @@ class Produs(models.Model):
     def get_absolute_url(self):
         return reverse("detalii_produs", kwargs={"id_produs": self.id_produs})
 
+# LABORATOR 7 - TASK 2 - CERINTA 1: inregistrare vizualizari
+class Vizualizare(models.Model):
+
+    utilizator = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE
+    )
+
+    produs = models.ForeignKey(
+        Produs,
+        on_delete=models.CASCADE
+    )
+
+    data_vizualizarii = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "vizualizari"
+
 # LAB 3 - TASK 1 - PROGRES DUPA PRODUS (5/6 modele)
 # 1. 5/5 campuri cu NULL
 # 2. 1/1 camp unic
@@ -717,3 +746,25 @@ class TipMesaj(models.Model):
 
     def __str__(self):
         return self.nume
+
+# LABORATOR 7 - TASK 2 - CERINTA 5: model promotie
+class Promotie(models.Model):
+    nume = models.CharField(max_length=100)
+    data_creare = models.DateTimeField(auto_now_add=True)
+    data_expirare = models.DateTimeField()
+    subiect = models.CharField(max_length=200)
+    mesaj = models.TextField()
+    categorii = models.ManyToManyField(Categorie)
+
+    class Meta:
+        db_table = "promotii"
+
+
+# LABORATOR 7 - TASK 3 - CERINTA 1.3: salvare incercari esuate
+class IncercareAutentificare(models.Model):
+    username = models.CharField(max_length=150)
+    ip = models.GenericIPAddressField()
+    data = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "incercari_autentificare"

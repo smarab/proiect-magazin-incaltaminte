@@ -969,3 +969,42 @@ class ModificareDateForm(forms.ModelForm):
                 profil_utilizator.save()
 
         return utilizator
+
+
+# LABORATOR 7 - TASK 2 - CERINTA 7: formular promotie
+class PromotieForm(forms.Form):
+
+    subiect = forms.CharField(
+        label="Subiect",
+        max_length=200
+    )
+
+    mesaj = forms.CharField(
+        label="Mesaj",
+        widget=forms.Textarea(attrs={
+            "rows": 5
+        })
+    )
+
+    nume = forms.CharField(
+        label="Nume promotie",
+        max_length=100
+    )
+
+    timp_promotie = forms.IntegerField(
+        label="Timp promotie (zile)",
+        min_value=1
+    )
+
+    categorii = forms.ModelMultipleChoiceField(
+        label="Categorii",
+        queryset=Categorie.objects.filter(
+            nume__in=["Fitness", "Outdoor"]
+        ),
+        initial=lambda: Categorie.objects.filter(
+            nume__in=["Fitness", "Outdoor"]
+        ),
+        widget=forms.SelectMultiple(attrs={
+            "size": 2
+        })
+    )

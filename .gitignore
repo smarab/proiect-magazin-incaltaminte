@@ -33,3 +33,6 @@ staticfiles/
 
 # Backup-uri locale
 /backup/
+
+# Fisiere de logging
+*.log

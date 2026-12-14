@@ -1,0 +1,13 @@
+Subiect: {{ subiect }}
+
+Buna!
+
+Avem o oferta speciala pentru tine!
+
+Descopera promotia {{ nume_promotie }}, dedicata categoriei Outdoor, si pregateste-te pentru urmatoarele tale aventuri cu incaltamintea potrivita.
+
+{{ mesaj }}
+
+Promotia este valabila pana la data de {{ data_expirare }}.
+
+Te asteptam pe KomfortSchuhe!
