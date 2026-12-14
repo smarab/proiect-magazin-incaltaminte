@@ -64,3 +64,10 @@ body {
     background-color: #475569;
     color: #ffffff;
 }
+
+/* LABORATORUL 8, TASK 4, CERINTA 6 - colorare randuri */
+#result_list tbody tr:has(td.field-blocat img[src*="icon-yes"]),
+#result_list tbody tr:has(td.field-blocat img[src*="icon-yes"]) td,
+#result_list tbody tr:has(td.field-blocat img[src*="icon-yes"]) th {
+    background-color: #FCE4EC !important;
+}

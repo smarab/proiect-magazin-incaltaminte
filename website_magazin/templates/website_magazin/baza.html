@@ -35,6 +35,10 @@
             </li>
 
             <li><a href="{% url 'produse' %}">Produse</a></li>
+            {# LABORATORUL 8, TASK 2, CERINTA 5 - link adaugare produse #}
+            {% if perms.website_magazin.add_produs %}
+                <li><a href="{% url 'adaugare_produs' %}">Adaugare produs</a></li>
+            {% endif %}
             <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 8: Generarea dinamica a meniului de categorii -->
             <li>
                 <details>
@@ -59,6 +63,15 @@
                         <li><a href="{% url 'istoric' %}">Istoric</a></li>
                         <li><a href="{% url 'ghid_marimi' %}">Ghid de marimi</a></li>
                         <li><a href="{% url 'livrare_retururi' %}">Livrare si retururi</a></li>
+                        {# LABORATORUL 8, TASK 2, CERINTA 5 - linkuri administrare site #}
+                        {% if user.is_authenticated %}
+                            {% for grup in user.groups.all %}
+                                {% if grup.name == "Administratori_site" %}
+                                    <li><a href="{% url 'info' %}">Info</a></li>
+                                    <li><a href="{% url 'log' %}">Log</a></li>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
                     </ul>
                 </details>
             </li>

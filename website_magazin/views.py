@@ -1,6 +1,6 @@
 from django.shortcuts import render
 # LABORATORUL 1 - CERINTA 2, 3: Raspunsuri HTTP
-from django.http import HttpResponse
+from django.http import HttpResponseForbidden, HttpResponse # forbidden adaugat la LABORATOR 8 - TASK 1
 # LABORATORUL 1 - CERINTA 3, 4: Data si ora     # LABORATOR 7 - TASK 1 - CERINTA 10 - import timedelta
 from datetime import datetime, timedelta
 # LABORATORUL 1 - CERINTA 6: Parsare URL
@@ -75,6 +75,9 @@ from django.core.mail import send_mass_mail
 from django.utils import timezone
 # LABORATOR 7 - TASK 4
 import logging
+# LABORATORUL 8, TASK 3, CERINTA 1 - import permisiune & import tip continut
+from django.contrib.auth.models import Permission
+from django.contrib.contenttypes.models import ContentType
 
 # LABORATOR 7 - TASK 4 - CERINTA 2: definire logger-e
 logger_debug = logging.getLogger('website_magazin.debug')
@@ -188,6 +191,7 @@ def index(request):
 
 # LABORATORUL 1 - CERINTA 3: Data si ora
 def info(request):
+
     # LABORATORUL 1 - CERINTA 4: Crearea accesărilor
     url = request.build_absolute_uri() # LABORATORUL 1 - CERINTA 6: Obtinere URL absolut
 
@@ -198,9 +202,6 @@ def info(request):
 
     parametri = request.GET.dict()
 
-    # LABORATORUL 1 - CERINTA 10: Preluare parametru data
-    data = request.GET.get("data", "")
-
     accesare = Accesare(url, ip_client, parametri)
 
     # LABORATORUL 2 - TASK 1, CERINTA 1: Salvarea accesarii paginii info in lista
@@ -208,6 +209,29 @@ def info(request):
 
     # LABORATORUL 1 - CERINTA 9: Afisarea accesarii in consola
     print(accesare)
+
+    # LABORATORUL 8, TASK 2, CERINTA 4 - verificare grup
+    if not request.user.is_authenticated or not request.user.groups.filter(name="Administratori_site").exists():
+
+        # LABORATORUL 8, TASK 2, CERINTA 4 - contorizare sesiune
+        numar_403 = request.session.get("numar_403", 0) + 1
+        request.session["numar_403"] = numar_403
+
+        return HttpResponseForbidden(
+            render(
+                request,
+                "website_magazin/403.html",
+                {
+                    "titlu": "Eroare acces pagina",
+                    "mesaj_personalizat": "Nu ai voie sa accesezi aceasta pagina.",
+                    "numar_403": numar_403,
+                    "N_MAX_403": settings.N_MAX_403,
+                }
+            )
+        )
+
+    # LABORATORUL 1 - CERINTA 10: Preluare parametru data
+    data = request.GET.get("data", "")
 
     # LABORATORUL 1 - CERINTA 3: Varianta initiala
     # data_curenta = datetime.now()
@@ -247,16 +271,36 @@ def info(request):
         "data_afisata": data_afisata
     })
 
-
 # LABORATORUL 2 - TASK 1, CERINTA 1: Jurnalul accesarilor si filtrarea dupa ultimele
 def log(request):
 
+    # LABORATORUL 2 - TASK 1, CERINTA 1: inregistrare accesare
     url = request.build_absolute_uri()
 
     parametri = request.GET.dict()
     ip_client = request.ip_client
     accesare = Accesare(url, ip_client, parametri)
     accesari.append(accesare)
+
+    # LABORATORUL 8, TASK 2, CERINTA 4 - verificare grup
+    if not request.user.is_authenticated or not request.user.groups.filter(name="Administratori_site").exists():
+
+        # LABORATORUL 8, TASK 2, CERINTA 4 - contorizare sesiune
+        numar_403 = request.session.get("numar_403", 0) + 1
+        request.session["numar_403"] = numar_403
+
+        return HttpResponseForbidden(
+            render(
+                request,
+                "website_magazin/403.html",
+                {
+                    "titlu": "Eroare acces pagina",
+                    "mesaj_personalizat": "Nu ai voie sa accesezi aceasta pagina.",
+                    "numar_403": numar_403,
+                    "N_MAX_403": settings.N_MAX_403,
+                }
+            )
+        )
 
     continut = ""
     ultimele = request.GET.get("ultimele", "")
@@ -1118,6 +1162,26 @@ def mesaje(request):
 # LABORATORUL 5 - TASK 4, CERINTA 1: pagina adaugare produs
 def adaugare_produs(request):
 
+    # LABORATORUL 8, TASK 2, CERINTA 3 - verificare permisiune
+    if not request.user.has_perm("website_magazin.add_produs"):
+
+        # LABORATORUL 8, TASK 2, CERINTA 3 - contorizare sesiune
+        numar_403 = request.session.get("numar_403", 0) + 1
+        request.session["numar_403"] = numar_403
+
+        return HttpResponseForbidden(
+            render(
+                request,
+                "website_magazin/403.html",
+                {
+                    "titlu": "Eroare adaugare produse",
+                    "mesaj_personalizat": "Nu ai voie sa adaugi incaltaminte.",
+                    "numar_403": numar_403,
+                    "N_MAX_403": settings.N_MAX_403,
+                }
+            )
+        )
+
     # LABORATORUL 1 - CERINTA 4: inregistrare accesare
     url = request.build_absolute_uri()
     ip_client = request.ip_client
@@ -1438,6 +1502,21 @@ def autentificare(request):
 
             utilizator = formular.get_user()
 
+            # LABORATORUL 8, TASK 4 - verificare cont blocat de moderator
+            if utilizator.blocat:
+
+                logger_warning.warning(
+                    "Incercare de autentificare pentru cont blocat de moderator: username=%s, IP=%s",
+                    utilizator.username,
+                    request.ip_client
+                )
+
+                return render(request, "website_magazin/autentificare.html", {
+                    "formular": formular,
+                    "cont_blocat_moderator": True,
+                    "username_blocat": utilizator.username
+                })
+
             # LABORATOR 7 - TASK 1 - CERINTA 8, 9: verificare email
             if not utilizator.email_confirmat:
                 messages.error(
@@ -1709,10 +1788,29 @@ def deblocheaza_cont(request, cod):
     return redirect("autentificare")
 
 
+# # LABORATORUL 6 - TASK 2, CERINTA 4: view deconectare
+# def deconectare(request):
+#     logout(request)
+#     return redirect("index")
+
 # LABORATORUL 6 - TASK 2, CERINTA 4: view deconectare
 def deconectare(request):
+
+    if request.user.is_authenticated:
+
+        content_type = ContentType.objects.get_for_model(Utilizator)
+
+        permisiune = Permission.objects.filter(
+            codename="vizualizeaza_oferta",
+            content_type=content_type
+        ).first()
+
+        if permisiune:
+            # LABORATORUL 8, TASK 3, CERINTA 4 - eliminare permisiune
+            request.user.user_permissions.remove(permisiune)
+
     logout(request)
-    return redirect("/")
+    return redirect("index")
 
 # LABORATORUL 6 - TASK 2, CERINTA 5: view profil
 def profil(request):
@@ -1749,6 +1847,50 @@ def profil(request):
         "date_utilizator": request.session["date_utilizator"],
         "date_profil": request.session["date_profil"]
     })
+
+# LABORATORUL 8, TASK 3, CERINTA 3 - acordare permisiune
+def accesare_oferta(request):
+
+    if request.user.is_authenticated:
+
+        content_type = ContentType.objects.get_for_model(Utilizator)
+
+        permisiune, _ = Permission.objects.get_or_create(
+            codename="vizualizeaza_oferta",
+            content_type=content_type,
+            defaults={
+                "name": "Poate vizualiza oferta"
+            }
+        )
+
+        request.user.user_permissions.add(permisiune)
+
+        return redirect("oferta")
+
+    return redirect("autentificare")
+
+# LABORATORUL 8, TASK 3, CERINTA 5 - verificare permisiune oferta
+def oferta(request):
+
+    if not request.user.has_perm("website_magazin.vizualizeaza_oferta"):
+
+        numar_403 = request.session.get("numar_403", 0) + 1
+        request.session["numar_403"] = numar_403
+
+        return HttpResponseForbidden(
+            render(
+                request,
+                "website_magazin/403.html",
+                {
+                    "titlu": "Eroare afisare oferta",
+                    "mesaj_personalizat": "Nu ai voie sa vizualizezi oferta",
+                    "numar_403": numar_403,
+                    "N_MAX_403": settings.N_MAX_403,
+                }
+            )
+        )
+
+    return render(request, "website_magazin/oferta.html")
 
 # LABORATORUL 6 - TASK 2, CERINTA 5: view schimbare parola
 def schimba_parola(request):
@@ -1859,3 +2001,22 @@ def retrimite_email_confirmare(request):
         )
 
     return redirect("autentificare")
+
+# LABORATORUL 8, TASK 1, CERINTA 5 - contorizare sesiune
+def interzis(request):
+
+    numar_403 = request.session.get("numar_403", 0) + 1
+    request.session["numar_403"] = numar_403
+
+    return HttpResponseForbidden(
+        render(
+            request,
+            "website_magazin/403.html",
+            {
+                "titlu": "",
+                "mesaj_personalizat": "Nu este permis accesul la resursa curenta.",
+                "numar_403": numar_403,
+                "N_MAX_403": settings.N_MAX_403,
+            }
+        )
+    )

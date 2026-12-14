@@ -1,0 +1,29 @@
+{% extends "website_magazin/baza.html" %}
+
+{% block continut %}
+
+    {# LABORATORUL 8, TASK 1, CERINTA 1 - salut utilizator #}
+    {% if user.is_authenticated %}
+        <p>Salut {{ user.username }}</p>
+    {% else %}
+        <p>Salut preastimate anonim</p>
+    {% endif %}
+
+    {# LABORATORUL 8, TASK 1, CERINTA 2 - titlu implicit #}
+    {% if titlu %}
+        <h1>{{ titlu }}</h1>
+    {% else %}
+        <h1>Eroare 403</h1>
+    {% endif %}
+
+    {# LABORATORUL 8, TASK 1, CERINTA 3 - mesaj personalizat #}
+    <p>{{ mesaj_personalizat }}</p>
+
+    {# LABORATORUL 8, TASK 1, CERINTA 5 - numar accesari #}
+    <p>Numar accesari 403 in sesiunea curenta: {{ numar_403 }}</p>
+
+    {% if numar_403 > N_MAX_403 %}
+        <p style="color: red;">Atentie! Ati depasit numarul maxim de accesari 403.</p>
+    {% endif %}
+
+{% endblock %}

@@ -1014,3 +1014,15 @@ class PromotieForm(forms.Form):
             "size": 2
         })
     )
+
+# LABORATORUL 8, TASK 4, CERINTA 3 - formular moderator
+class UtilizatorModeratorForm(forms.ModelForm):
+
+    class Meta:
+        model = Utilizator
+        fields = (
+            "first_name",
+            "last_name",
+            "email",
+            "blocat"
+        )

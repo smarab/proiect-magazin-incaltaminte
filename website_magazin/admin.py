@@ -4,7 +4,27 @@ from django.utils.html import format_html
 # LABORATORUL 4 - TASK ADMIN, CERINTA 10: Export JSON
 from django.core import serializers
 from django.http import HttpResponse
+# LABORATORUL 8, TASK 2, CERINTA 1 - administrare utilizator, formular creare utilizator
+from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.forms import UserCreationForm
+# LABORATORUL 8, TASK 4, CERINTA 4 - import data curenta
+from django.utils import timezone
+# LABORATORUL 8, TASK 4, CERINTA 5 - import trimitere email, import setari email
+from django.core.mail import send_mail
+from django.conf import settings
+# LABORATORUL 8, TASK 4, CERINTA 3 - import formular moderator
+from .forms import UtilizatorModeratorForm
+# LABORATORUL 8, TASK 4 - import grup
+from django.contrib.auth.models import Group
+# LABORATORUL 8, TASK 2, CERINTA 1 - model utilizator
+from .models import Utilizator
 
+# LABORATORUL 8, TASK 4 - traducere denumiri admin
+Group._meta.verbose_name = "grup"
+Group._meta.verbose_name_plural = "Grupuri"
+
+Utilizator._meta.verbose_name = "utilizator"
+Utilizator._meta.verbose_name_plural = "Utilizatori"
 
 # LABORATORUL 3 - TASK 2
 from .models import (
@@ -15,6 +35,7 @@ from .models import (
     Material,
     Produs
 )
+
 
 # LABORATORUL 4 - TASK ADMIN, CERINTA 8: Personalizare interfata admin
 admin.site.site_title = "KomfortSchuhe Admin"
@@ -149,3 +170,132 @@ class InstructiuneIntretinereAdmin(admin.ModelAdmin):
         'tip_intretinere'
     )
     search_help_text = "Cautati instructiunile dupa descriere sau tipul de intretinere."
+
+# LABORATORUL 8, TASK 2, CERINTA 1 - formular creare
+class UtilizatorCreationForm(UserCreationForm):
+
+    class Meta(UserCreationForm.Meta):
+        model = Utilizator
+        fields = ("username",)
+
+
+# # LABORATORUL 8, TASK 2, CERINTA 1 - administrare utilizator
+# @admin.register(Utilizator)
+# class UtilizatorAdmin(UserAdmin):
+
+#     add_form = UtilizatorCreationForm
+
+#     # LABORATORUL 8, TASK 2, CERINTA 1 - campuri suplimentare
+#     add_fieldsets = (
+#         (None, {
+#             "classes": ("wide",),
+#             "fields": ("username", "password1", "password2"),
+#         }),
+#     )
+
+#     fieldsets = UserAdmin.fieldsets + (
+#         ("Date suplimentare", {
+#             "fields": ("tara", "judet", "localitate"),
+#         }),
+#     )
+
+
+# LABORATORUL 8, TASK 2, CERINTA 1 - administrare utilizator
+@admin.register(Utilizator)
+class UtilizatorAdmin(UserAdmin):
+
+    add_form = UtilizatorCreationForm
+
+    # LABORATORUL 8, TASK 4, CERINTA 6 - afisare stare blocare
+    list_display = UserAdmin.list_display + ("blocat",)
+
+    # LABORATORUL 8, TASK 4, CERINTA 6 - incarcare stiluri
+    class Media:
+        css = {
+            "all": ("website_magazin/css/admin.css",)
+        }
+
+    # LABORATORUL 8, TASK 2, CERINTA 1 - campuri suplimentare
+    add_fieldsets = (
+        (None, {
+            "classes": ("wide",),
+            "fields": ("username", "password1", "password2"),
+        }),
+    )
+
+    fieldsets = UserAdmin.fieldsets + (
+        ("Date suplimentare", {
+            "fields": ("tara", "judet", "localitate", "blocat", "data_blocarii"),
+        }),
+    )
+
+    # LABORATORUL 8, TASK 4, CERINTA 3 - formular moderator
+    def get_form(self, request, obj=None, **kwargs):
+
+        if request.user.groups.filter(name="Moderatori").exists():
+            kwargs["form"] = UtilizatorModeratorForm
+
+        return super().get_form(request, obj, **kwargs)
+
+    # LABORATORUL 8, TASK 4, CERINTA 3 - limitare campuri
+    def get_fieldsets(self, request, obj=None):
+
+        if obj and request.user.groups.filter(name="Moderatori").exists():
+            return (
+                ("Informatii utilizator", {
+                    "fields": ("first_name", "last_name", "email", "blocat", "data_blocarii"),
+                }),
+            )
+
+        return super().get_fieldsets(request, obj)
+
+    # LABORATORUL 8, TASK 4, CERINTA 3 - data needitabila
+    def get_readonly_fields(self, request, obj=None):
+
+        readonly_fields = list(super().get_readonly_fields(request, obj))
+
+        if "data_blocarii" not in readonly_fields:
+            readonly_fields.append("data_blocarii")
+
+        return readonly_fields
+
+
+    # LABORATORUL 8, TASK 4, CERINTA 4 - data blocarii
+    def save_model(self, request, obj, form, change):
+
+        blocat_anterior = False
+
+        if change:
+            utilizator_anterior = Utilizator.objects.get(pk=obj.pk)
+            blocat_anterior = utilizator_anterior.blocat
+
+        if obj.blocat:
+            if not change or not blocat_anterior or not obj.data_blocarii:
+                obj.data_blocarii = timezone.now()
+        else:
+            obj.data_blocarii = None
+
+        super().save_model(request, obj, form, change)
+
+        # LABORATORUL 8, TASK 4, CERINTA 5 - notificare email
+        if change and blocat_anterior != obj.blocat and obj.email:
+
+            if obj.blocat:
+                subiect = "Cont blocat - KomfortSchuhe"
+                mesaj = (
+                    f"Buna ziua, {obj.first_name}!\n\n"
+                    "Contul tau KomfortSchuhe a fost blocat."
+                )
+            else:
+                subiect = "Cont deblocat - KomfortSchuhe"
+                mesaj = (
+                    f"Buna ziua, {obj.first_name}!\n\n"
+                    "Contul tau KomfortSchuhe a fost deblocat."
+                )
+
+            send_mail(
+                subiect,
+                mesaj,
+                settings.DEFAULT_FROM_EMAIL,
+                [obj.email]
+            )

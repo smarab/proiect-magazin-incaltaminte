@@ -27,6 +27,12 @@ class Utilizator(AbstractUser):
     # LABORATOR 7 - TASK 3 - CERINTA 1.7: token deblocare
     cod_deblocare = models.CharField(max_length=100, null=True, blank=True)
 
+
+    # LABORATORUL 8, TASK 4, CERINTA 1 - campuri blocare
+    blocat = models.BooleanField(default=False)
+    data_blocarii = models.DateTimeField(null=True, blank=True)
+
+
 # LABORATORUL 6 - TASK 2 - CERINTA 2 - model profil
 class Profil(models.Model):
 

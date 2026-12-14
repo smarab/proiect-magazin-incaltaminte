@@ -289,3 +289,7 @@ LOGGING = {
         },
     },
 }
+
+
+# LABORATORUL 8, TASK 1, CERINTA 4 - limita erori 403
+N_MAX_403 = 5

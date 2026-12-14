@@ -5,6 +5,8 @@ from . import views
 # LABORATORUL 1 - CERINTA 2: Rutele paginilor
 urlpatterns = [
     path("", views.index, name="index"),
+    # LABORATORUL 8, TASK 1 - ruta testare 403
+    path("interzis", views.interzis, name="interzis"),
     # LABORATORUL 4 - TASK ADMIN, CERINTA 8: Ruta principala magazin
     path("magazin/", views.index, name="magazin_index"),
     path("info", views.info, name="info"),
@@ -54,4 +56,8 @@ urlpatterns = [
     path("deblocheaza_cont/<str:cod>/", views.deblocheaza_cont, name="deblocheaza_cont"),
     # LABORATOR 7 - TASK 2 - CERINTA 7: ruta pagina promotii
     path("promotii", views.promotii, name="promotii"),
+    # LABORATORUL 8, TASK 3, CERINTA 3 - ruta accesare oferta
+    path("accesare_oferta", views.accesare_oferta, name="accesare_oferta"),
+    # LABORATORUL 8, TASK 3, CERINTA 5 - ruta pagina oferta
+    path("oferta", views.oferta, name="oferta"),
 ]
