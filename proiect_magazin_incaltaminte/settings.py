@@ -44,6 +44,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # LABORATORUL 9 - TASK 2, CERINTA 1 - aplicatie sitemap
+    'django.contrib.sitemaps',
     # LABORATORUL 3 - TASK 1 - Suport pentru ArrayField in modelul Produs
     'django.contrib.postgres',
     'website_magazin',
@@ -293,3 +295,51 @@ LOGGING = {
 
 # LABORATORUL 8, TASK 1, CERINTA 4 - limita erori 403
 N_MAX_403 = 5
+
+# LABORATORUL 9 - TASK 3, CERINTA 1 - interval stergere utilizatori
+INTERVAL_STERGERE_UTILIZATORI = 2
+
+# LABORATORUL 9 - TASK 3, CERINTA 1 - vechime cont neconfirmat
+VECHIME_UTILIZATORI_NECONFIRMATI = 1440
+
+# LABORATORUL 9 - TASK 3, CERINTA 2 - zi trimitere newsletter
+ZI_NEWSLETTER = "monday"
+
+# LABORATORUL 9 - TASK 3, CERINTA 2 - ora trimitere newsletter
+ORA_NEWSLETTER = "10:00"
+
+# LABORATORUL 9 - TASK 3, CERINTA 2 - vechime utilizatori eligibili
+VECHIME_UTILIZATORI_NEWSLETTER = 60
+
+# LABORATORUL 9 - TASK 3, CERINTA 2 - numar produse recomandate
+NUMAR_PRODUSE_NEWSLETTER = 3
+
+# LABORATORUL 9 - TASK 3, CERINTA 3.A - interval verificare stoc
+INTERVAL_VERIFICARE_STOC = 10
+
+# LABORATORUL 9 - TASK 3, CERINTA 3.B - zi raport imagini
+ZI_RAPORT_IMAGINI = "sunday"
+
+# LABORATORUL 9 - TASK 3, CERINTA 3.B - ora raport imagini
+ORA_RAPORT_IMAGINI = "03:00"
+
+# LABORATORUL 9 - TASK 4 - interval arhivare luni
+INTERVAL_ARHIVARE_LUNI = 1
+
+# LABORATORUL 9 - TASK 4 - vechime accesari zile
+VECHIME_ACCESARI = 30
+
+# LABORATORUL 9 - TASK 4 - dimensiune maxima arhiva
+DIMENSIUNE_MAXIMA_ARHIVA = 1024 * 1024
+
+# LABORATORUL 9 - TASK 4 - director arhive accesari
+DIRECTOR_ARHIVE_ACCESARI = BASE_DIR / "arhive_accesari"
+
+# LABORATORUL 9 - TASK 4 - zi arhivare
+ZI_ARHIVARE = "ultima_zi"
+
+# LABORATORUL 9 - TASK 4 - ora arhivare
+ORA_ARHIVARE = "23:00"
+
+# LABORATORUL 9 - TASK 5 - CERINTA 10: interval notificare in zile
+NZL = 3

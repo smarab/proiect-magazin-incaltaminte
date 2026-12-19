@@ -7,6 +7,8 @@ from django.urls import reverse
 # LABORATORUL 6 - TASK 2 - CERINTA 2: importuri utilizator
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
+# LABORATORUL 9 - TASK 4 - import parsare url
+from urllib.parse import urlparse
 
 
 # LABORATORUL 6 - TASK 2 - CERINTA 2 - model utilizator
@@ -31,6 +33,10 @@ class Utilizator(AbstractUser):
     # LABORATORUL 8, TASK 4, CERINTA 1 - campuri blocare
     blocat = models.BooleanField(default=False)
     data_blocarii = models.DateTimeField(null=True, blank=True)
+
+    # LABORATORUL 9 - TASK 5 - CERINTELE 7-10: notificare profil incomplet
+    notificare_profil = models.BooleanField(default=False)
+    ultima_notificare_profil = models.DateTimeField(null=True, blank=True)
 
 
 # LABORATORUL 6 - TASK 2 - CERINTA 2 - model profil
@@ -118,6 +124,11 @@ class Categorie(models.Model):
 
     def __str__(self):
         return self.nume
+
+    # LABORATORUL 9 - TASK 2, CERINTA 1 - url categorie
+    def get_absolute_url(self):
+        return reverse("categorii", kwargs={"nume_categorie": self.nume})
+
 
 
 # LAB 3 - TASK 1 - PROGRES DUPA CATEGORIE (1/6 modele)
@@ -774,3 +785,63 @@ class IncercareAutentificare(models.Model):
 
     class Meta:
         db_table = "incercari_autentificare"
+
+
+
+# LABORATORUL 9 - TASK 4 - liste calendaristice
+zile = ["Luni", "Marti", "Miercuri", "Joi", "Vineri", "Sambata", "Duminica"]
+luni = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"]
+
+
+# LABORATORUL 9 - TASK 4 - model accesare
+class Accesare(models.Model):
+
+    url = models.TextField()
+    ip_client = models.GenericIPAddressField(null=True, blank=True)
+    parametri = models.JSONField(default=dict, blank=True)
+    data = models.DateTimeField(default=timezone.now)
+
+    # LABORATORUL 1 - CERINTA 5: Lista parametrilor
+    def lista_parametri(self):
+        return list(self.parametri.items())
+
+    # LABORATORUL 1 - CERINTA 6: URL complet
+    def string_url(self):
+        return self.url
+
+    # LABORATORUL 1 - CERINTA 6: Pagina accesata
+    def pagina(self):
+        return urlparse(self.url).path
+
+    # LABORATORUL 1 - CERINTA 10: Varianta noua
+    # LABORATORUL 9 - TASK 4 - conversie timp local
+    def calculeaza_data(self, format="%A, %d %B %Y", tip=""):
+
+        data_locala = timezone.localtime(self.data)
+
+        nume_zi = zile[data_locala.weekday()]
+        zi = data_locala.day
+        nume_luna = luni[data_locala.month - 1]
+
+        if tip == "zi":
+            format_data = "%d %B %Y"
+        else:
+            format_data = format
+
+        format_data = format_data.replace("%A", nume_zi)
+        format_data = format_data.replace("%B", nume_luna)
+        format_data = format_data.replace("%d", str(zi))
+
+        data_formatata = data_locala.strftime(format_data)
+        ora_formatata = data_locala.strftime("%H:%M:%S")
+
+        if tip == "zi":
+            return f"<p>{data_formatata}</p>"
+        elif tip == "timp":
+            return f"<p>{ora_formatata}</p>"
+        else:
+            return f"<p>{data_formatata} - Ora: {ora_formatata}</p>"
+
+    # LABORATORUL 1 - CERINTA 9: Afisarea datelor unei accesari
+    def __str__(self):
+        return f"id: {self.id}\nip_client: {self.ip_client}\nstring_url: {self.string_url()}\npagina: {self.pagina()}\ncalculeaza_data: {self.calculeaza_data()}\nlista_parametri: {self.lista_parametri()}"

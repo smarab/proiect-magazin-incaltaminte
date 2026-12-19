@@ -1,3 +1,7 @@
+# LABORATORUL 9 - TASK 5 - CERINTA 8: import messages
+from django.contrib import messages
+
+
 # LABORATORUL 1 - CERINTA 8: Middleware pentru obtinerea IP-ului
 class Middleware:
 
@@ -11,6 +15,16 @@ class Middleware:
             request.ip_client = str_lista_ip.split(",")[-1].strip()
         else:
             request.ip_client = request.META.get("REMOTE_ADDR")
+
+        # LABORATORUL 9 - TASK 5 - CERINTA 8: afisare unica notificare
+        if request.user.is_authenticated and request.user.notificare_profil:
+            messages.warning(
+                request,
+                "Va rugam sa completati datele lipsa din profil: telefon si/sau strada."
+            )
+
+            request.user.notificare_profil = False
+            request.user.save(update_fields=["notificare_profil"])
 
         response = self.get_response(request)
         return response

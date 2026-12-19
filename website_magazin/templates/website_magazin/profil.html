@@ -32,8 +32,13 @@
     <a href="{% url 'schimba_parola' %}">Schimba parola</a>
 </p>
 
-<p>
+{% comment %} <p>
     <a href="{% url 'modificare_date' %}">Modifica datele personale</a>
+</p> {% endcomment %}
+
+<!-- LABORATORUL 9 - TASK 5, CERINTA 1 - actualizare date -->
+<p>
+    <a href="{% url 'modificare_date' %}">Actualizeaz&#259; date</a>
 </p>
 
 {% endblock %}

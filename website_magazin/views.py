@@ -4,7 +4,7 @@ from django.http import HttpResponseForbidden, HttpResponse # forbidden adaugat 
 # LABORATORUL 1 - CERINTA 3, 4: Data si ora     # LABORATOR 7 - TASK 1 - CERINTA 10 - import timedelta
 from datetime import datetime, timedelta
 # LABORATORUL 1 - CERINTA 6: Parsare URL
-from urllib.parse import urlparse
+# from urllib.parse import urlparse
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Importarea modelului Produs
 from .models import Produs
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Accesarea setarilor proiectului
@@ -78,6 +78,10 @@ import logging
 # LABORATORUL 8, TASK 3, CERINTA 1 - import permisiune & import tip continut
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
+# LABORATORUL 9 - TASK 4 - import model accesare
+from .models import Accesare
+# LABORATORUL 9 - TASK 5, CERINTA 6 - formatare mesaj html
+from django.utils.safestring import mark_safe
 
 # LABORATOR 7 - TASK 4 - CERINTA 2: definire logger-e
 logger_debug = logging.getLogger('website_magazin.debug')
@@ -87,85 +91,84 @@ logger_error = logging.getLogger('website_magazin.error')
 logger_critical = logging.getLogger('website_magazin.critical')
 
 
-# LABORATORUL 1 - CERINTA 7: Liste mutate din cerinta 3
-zile = ["Luni", "Marti", "Miercuri", "Joi", "Vineri", "Sambata", "Duminica"]
-luni = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"]
+# # LABORATORUL 1 - CERINTA 7: Liste mutate din cerinta 3
+# zile = ["Luni", "Marti", "Miercuri", "Joi", "Vineri", "Sambata", "Duminica"]
+# luni = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"]
 
-# LABORATORUL 2 - TASK 1, CERINTA 1: Lista pentru memorarea accesarilor
-accesari = []
+# # LABORATORUL 2 - TASK 1, CERINTA 1: Lista pentru memorarea accesarilor
+# accesari = []
 
+# # LABORATORUL 1 - CERINTA 4: Clasa Accesare
+# class Accesare:
+#     id_curent = 0
 
-# LABORATORUL 1 - CERINTA 4: Clasa Accesare
-class Accesare:
-    id_curent = 0
+#     def __init__(self, url, ip_client, parametri=None):
 
-    def __init__(self, url, ip_client, parametri=None):
+#         Accesare.id_curent += 1
+#         self.id = Accesare.id_curent
 
-        Accesare.id_curent += 1
-        self.id = Accesare.id_curent
+#         self.url = url
+#         self.ip_client = ip_client
 
-        self.url = url
-        self.ip_client = ip_client
+#         if parametri is None:
+#             parametri = {}
 
-        if parametri is None:
-            parametri = {}
+#         self.parametri = parametri
+#         self.data = datetime.now()
 
-        self.parametri = parametri
-        self.data = datetime.now()
+#     # LABORATORUL 1 - CERINTA 5: Lista parametrilor
+#     def lista_parametri(self):
+#         return list(self.parametri.items())
 
-    # LABORATORUL 1 - CERINTA 5: Lista parametrilor
-    def lista_parametri(self):
-        return list(self.parametri.items())
+#     #LABORATORUL 1 - CERINTA 6: URL complet
+#     def string_url(self):
+#         return self.url
+#     # LABORATORUL 1 - CERINTA 6: Pagina accesata
+#     def pagina(self):
+#         return urlparse(self.url).path
 
-    #LABORATORUL 1 - CERINTA 6: URL complet
-    def string_url(self):
-        return self.url
-    # LABORATORUL 1 - CERINTA 6: Pagina accesata
-    def pagina(self):
-        return urlparse(self.url).path
+#     # LABORATORUL 1 - CERINTA 7: Calculare data accesarii
 
-    # LABORATORUL 1 - CERINTA 7: Calculare data accesarii
+#     # LABORATORUL 1 - CERINTA 7: Varianta initiala
+#     # def calculeaza_data(self, format="%A, %d %B %Y"):
+#     #     nume_zi = zile[self.data.weekday()]
+#     #     zi = self.data.day
+#     #     nume_luna = luni[self.data.month-1]
+#     #
+#     #     format = format.replace("%A", nume_zi)
+#     #     format = format.replace("%B", nume_luna)
+#     #     format = format.replace("%d", str(zi))
+#     #
+#     #     return self.data.strftime(format)
 
-    # LABORATORUL 1 - CERINTA 7: Varianta initiala
-    # def calculeaza_data(self, format="%A, %d %B %Y"):
-    #     nume_zi = zile[self.data.weekday()]
-    #     zi = self.data.day
-    #     nume_luna = luni[self.data.month-1]
-    #
-    #     format = format.replace("%A", nume_zi)
-    #     format = format.replace("%B", nume_luna)
-    #     format = format.replace("%d", str(zi))
-    #
-    #     return self.data.strftime(format)
+#     # LABORATORUL 1 - CERINTA 10: Varianta noua
+#     def calculeaza_data(self, format="%A, %d %B %Y", tip=""):
+#         nume_zi = zile[self.data.weekday()]
+#         zi = self.data.day
+#         nume_luna = luni[self.data.month-1]
 
-    # LABORATORUL 1 - CERINTA 10: Varianta noua
-    def calculeaza_data(self, format="%A, %d %B %Y", tip=""):
-        nume_zi = zile[self.data.weekday()]
-        zi = self.data.day
-        nume_luna = luni[self.data.month-1]
+#         if tip == "zi":
+#             format_data = "%d %B %Y"
+#         else:
+#             format_data = format
 
-        if tip == "zi":
-            format_data = "%d %B %Y"
-        else:
-            format_data = format
+#         format_data = format_data.replace("%A", nume_zi)
+#         format_data = format_data.replace("%B", nume_luna)
+#         format_data = format_data.replace("%d", str(zi))
 
-        format_data = format_data.replace("%A", nume_zi)
-        format_data = format_data.replace("%B", nume_luna)
-        format_data = format_data.replace("%d", str(zi))
+#         data_formatata = self.data.strftime(format_data)
+#         ora_formatata = self.data.strftime("%H:%M:%S")
 
-        data_formatata = self.data.strftime(format_data)
-        ora_formatata = self.data.strftime("%H:%M:%S")
+#         if tip == "zi":
+#             return f"<p>{data_formatata}</p>"
+#         elif tip == "timp":
+#             return f"<p>{ora_formatata}</p>"
+#         else:
+#             return f"<p>{data_formatata} - Ora: {ora_formatata}</p>"
 
-        if tip == "zi":
-            return f"<p>{data_formatata}</p>"
-        elif tip == "timp":
-            return f"<p>{ora_formatata}</p>"
-        else:
-            return f"<p>{data_formatata} - Ora: {ora_formatata}</p>"
-
-    # LABORATORUL 1 - CERINTA 9: Afisarea datelor unei accesari
-    def __str__(self):
-        return f"id: {self.id}\nip_client: {self.ip_client}\nstring_url: {self.string_url()}\npagina: {self.pagina()}\ncalculeaza_data: {self.calculeaza_data()}\nlista_parametri: {self.lista_parametri()}"
+#     # LABORATORUL 1 - CERINTA 9: Afisarea datelor unei accesari
+#     def __str__(self):
+#         return f"id: {self.id}\nip_client: {self.ip_client}\nstring_url: {self.string_url()}\npagina: {self.pagina()}\ncalculeaza_data: {self.calculeaza_data()}\nlista_parametri: {self.lista_parametri()}"
 
 # LABORATORUL 1 - CERINTA 2: Pagina principala
 def index(request):
@@ -178,10 +181,13 @@ def index(request):
     ip_client = request.ip_client
 
     parametri = request.GET.dict()
-    accesare = Accesare(url, ip_client, parametri)
 
-    # LABORATORUL 2 - TASK 1, CERINTA 1: Salvarea accesarii in lista
-    accesari.append(accesare)
+    # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
+    accesare = Accesare.objects.create(
+        url=url,
+        ip_client=ip_client,
+        parametri=parametri
+    )
 
     # LABORATORUL 1 - CERINTA 9: Afisarea accesarii in consola
     print(accesare)
@@ -202,10 +208,12 @@ def info(request):
 
     parametri = request.GET.dict()
 
-    accesare = Accesare(url, ip_client, parametri)
-
-    # LABORATORUL 2 - TASK 1, CERINTA 1: Salvarea accesarii paginii info in lista
-    accesari.append(accesare)
+    # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
+    accesare = Accesare.objects.create(
+        url=url,
+        ip_client=ip_client,
+        parametri=parametri
+    )
 
     # LABORATORUL 1 - CERINTA 9: Afisarea accesarii in consola
     print(accesare)
@@ -279,8 +287,13 @@ def log(request):
 
     parametri = request.GET.dict()
     ip_client = request.ip_client
-    accesare = Accesare(url, ip_client, parametri)
-    accesari.append(accesare)
+
+    # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
+    accesare = Accesare.objects.create(
+        url=url,
+        ip_client=ip_client,
+        parametri=parametri
+    )
 
     # LABORATORUL 8, TASK 2, CERINTA 4 - verificare grup
     if not request.user.is_authenticated or not request.user.groups.filter(name="Administratori_site").exists():
@@ -334,6 +347,9 @@ def log(request):
         return render(request, "website_magazin/log.html", {
             "continut": ""
         })
+
+    # LABORATORUL 9 - TASK 4 - preluare accesari persistente
+    accesari = list(Accesare.objects.order_by("id"))
 
     accesari_de_afisat = accesari
 
@@ -466,8 +482,13 @@ def istoric(request):
     url = request.build_absolute_uri()
     ip_client = request.ip_client
     parametri = request.GET.dict()
-    accesare = Accesare(url, ip_client, parametri)
-    accesari.append(accesare)
+
+    # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
+    accesare = Accesare.objects.create(
+        url=url,
+        ip_client=ip_client,
+        parametri=parametri
+    )
 
     # LABORATORUL 2 - TASK 2, CERINTA 6: Afisarea paginii istoric cu footer comun
     return render(request, "website_magazin/pagina.html", {
@@ -480,8 +501,13 @@ def despre(request):
     url = request.build_absolute_uri()
     ip_client = request.ip_client
     parametri = request.GET.dict()
-    accesare = Accesare(url, ip_client, parametri)
-    accesari.append(accesare)
+
+    # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
+    accesare = Accesare.objects.create(
+        url=url,
+        ip_client=ip_client,
+        parametri=parametri
+    )
 
     # return HttpResponse("""
     #     <h1>Despre KomfortSchuhe</h1>
@@ -501,8 +527,13 @@ def detalii_accesare(request, id):
     url = request.build_absolute_uri()
     ip_client = request.ip_client
     parametri = request.GET.dict()
-    accesare = Accesare(url, ip_client, parametri)
-    accesari.append(accesare)
+
+    # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
+    accesare = Accesare.objects.create(
+        url=url,
+        ip_client=ip_client,
+        parametri=parametri
+    )
 
     id = int(id)
 
@@ -513,13 +544,24 @@ def detalii_accesare(request, id):
     #             "accesare": accesare
     #         })
 
-    for accesare in accesari:
-        if accesare.id == id:
-            # LABORATOR 5 - TASK 1 - accesare gasita
-            messages.success(request, f"Accesarea cu ID-ul {id} a fost gasita.")
-            return render(request, "website_magazin/accesare.html", {
-                "accesare": accesare
-            })
+    # for accesare in accesari:
+    #     if accesare.id == id:
+    #         # LABORATOR 5 - TASK 1 - accesare gasita
+    #         messages.success(request, f"Accesarea cu ID-ul {id} a fost gasita.")
+    #         return render(request, "website_magazin/accesare.html", {
+    #             "accesare": accesare
+    #         })
+
+
+    # LABORATORUL 9 - TASK 4 - cautare accesare
+    accesare = Accesare.objects.filter(id=id).first()
+
+    if accesare is not None:
+        # LABORATOR 5 - TASK 1 - accesare gasita
+        messages.success(request, f"Accesarea cu ID-ul {id} a fost gasita.")
+        return render(request, "website_magazin/accesare.html", {
+            "accesare": accesare
+        })
 
     return render(request, "website_magazin/pagina.html", {
         "titlu": "Accesare inexistenta",
@@ -531,8 +573,13 @@ def pagina_in_constructie(request):
     url = request.build_absolute_uri()
     ip_client = request.ip_client
     parametri = request.GET.dict()
-    accesare = Accesare(url, ip_client, parametri)
-    accesari.append(accesare)
+
+    # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
+    accesare = Accesare.objects.create(
+        url=url,
+        ip_client=ip_client,
+        parametri=parametri
+    )
 
     # # LABORATORUL 2 - TASK 2, CERINTA 6: Footer comun pentru paginile temporare
     # return render(request, "website_magazin/pagina.html", {
@@ -549,8 +596,13 @@ def produse(request, nume_categorie=None):
     url = request.build_absolute_uri()
     ip_client = request.ip_client
     parametri = request.GET.dict()
-    accesare = Accesare(url, ip_client, parametri)
-    accesari.append(accesare)
+
+    # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
+    accesare = Accesare.objects.create(
+        url=url,
+        ip_client=ip_client,
+        parametri=parametri
+    )
 
     # LABORATOR 7 - TASK 4 - DEBUG: parametri afisare produse
     logger_debug.debug(
@@ -810,8 +862,13 @@ def detalii_produs(request, id_produs):
     url = request.build_absolute_uri()
     ip_client = request.ip_client
     parametri = request.GET.dict()
-    accesare = Accesare(url, ip_client, parametri)
-    accesari.append(accesare)
+
+    # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
+    accesare = Accesare.objects.create(
+        url=url,
+        ip_client=ip_client,
+        parametri=parametri
+    )
 
     # produs = Produs.objects.get(id_produs=id_produs)
     # Produse inexistente
@@ -899,8 +956,13 @@ def contact(request):
     url = request.build_absolute_uri()
     ip_client = request.ip_client
     parametri = request.GET.dict()
-    accesare = Accesare(url, ip_client, parametri)
-    accesari.append(accesare)
+
+    # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
+    accesare = Accesare.objects.create(
+        url=url,
+        ip_client=ip_client,
+        parametri=parametri
+    )
 
     # LABORATORUL 5 - TASK 3, CERINTA 1: preluare formular
     if request.method == "POST":
@@ -1120,8 +1182,13 @@ def mesaje(request):
     url = request.build_absolute_uri()
     ip_client = request.ip_client
     parametri = request.GET.dict()
-    accesare = Accesare(url, ip_client, parametri)
-    accesari.append(accesare)
+
+    # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
+    accesare = Accesare.objects.create(
+        url=url,
+        ip_client=ip_client,
+        parametri=parametri
+    )
 
     departament = request.GET.get("departament")
     data = request.GET.get("data")
@@ -1186,8 +1253,13 @@ def adaugare_produs(request):
     url = request.build_absolute_uri()
     ip_client = request.ip_client
     parametri = request.GET.dict()
-    accesare = Accesare(url, ip_client, parametri)
-    accesari.append(accesare)
+
+    # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
+    accesare = Accesare.objects.create(
+        url=url,
+        ip_client=ip_client,
+        parametri=parametri
+    )
 
     # LABORATORUL 5 - TASK 4, CERINTA 1: preluare formular
     if request.method == "POST":
@@ -1928,12 +2000,42 @@ def modificare_date(request):
             instance=request.user
         )
 
+        # LABORATORUL 9 - TASK 5, CERINTA 4 - verificare modificari
+        if not formular.has_changed():
+            messages.info(request, "Nu ati modificat nicio informatie.")
+            return redirect("modificare_date")
+
         if formular.is_valid():
             formular.save()
             return redirect("profil")
 
     else:
         formular = ModificareDateForm(instance=request.user)
+
+    # LABORATORUL 9 - TASK 5, CERINTA 5 - campuri optionale lipsa
+    campuri_optionale = {
+        "first_name": "Prenume",
+        "last_name": "Nume",
+        "telefon": "Telefon",
+        "strada": "Strada"
+    }
+
+    campuri_lipsa = [
+        eticheta
+        for nume, eticheta in campuri_optionale.items()
+        if not formular[nume].initial
+    ]
+
+    # LABORATORUL 9 - TASK 5, CERINTA 6 - mesaj lista campuri
+    if campuri_lipsa:
+        lista = "".join(
+            f"<li>{camp}</li>" for camp in campuri_lipsa
+        )
+
+        messages.error(
+            request,
+            mark_safe(f"Urmatoarele campuri optionale sunt necompletate:<ul>{lista}</ul>")
+        )
 
     return render(request, "website_magazin/modificare_date.html", {
         "formular": formular
