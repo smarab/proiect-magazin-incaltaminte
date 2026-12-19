@@ -89,6 +89,21 @@ if (url.searchParams.has("id")) {
         .then(raspuns => raspuns.json())
         .then(date => {
             produse = date;
+
+            // LABORATORUL 10 - TASK 2, CERINTA 4: actualizare stoc
+            for (const produs of produse) {
+                if (cos[produs.id] > produs.stoc) {
+                    alert(produs.nume + " - stoc disponibil: " + produs.stoc);
+
+                    if (produs.stoc === 0) {
+                        delete cos[produs.id];
+                    } else {
+                        cos[produs.id] = produs.stoc;
+                    }
+                }
+            }
+
+            localStorage.setItem("cos_virtual", JSON.stringify(cos));
             afiseaza();
         });
 }
