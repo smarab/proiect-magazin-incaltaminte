@@ -189,12 +189,16 @@
             <p>Pret: {{ produs.pret }} lei</p>
             <p>Culoare: {{ produs.culoare }}</p>
             <p>Marimi: {{ produs.marimi_disponibile|join:", " }}</p>
-            <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Stoc limitat -->
+            {% comment %} <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Stoc limitat -->
             {% if produs.stoc == 0 %}
                 <p class="stoc-limitat">Stoc epuizat</p>
             {% elif produs.stoc < STOC_MIN %}
                 <p class="stoc-limitat">Stoc limitat: {{ produs.stoc }} bucati</p>
-            {% endif %}
+            {% endif %} {% endcomment %}
+
+            <!-- LABORATORUL 10 - TASK 1, CERINTELE 1, 2: afisare stoc -->
+            {% include "website_magazin/cos_produs.html" %}
+
         <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Afisarea tagurilor produsului -->
         <p>Taguri:
             {% for tag in produs.taguri %}
@@ -268,5 +272,8 @@
     {% endif %}
 
 </div>
+
+<!-- LABORATORUL 10 - TASK 1, CERINTELE 4-10: import script cos -->
+<script src="{% static 'website_magazin/js/cos.js' %}" defer></script>
 
 {% endblock %}

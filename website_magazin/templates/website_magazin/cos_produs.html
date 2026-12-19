@@ -1,0 +1,42 @@
+<!-- LABORATORUL 10 - TASK 1, CERINTA 1: afisare stoc -->
+<div class="cos-produs" data-id="{{ produs.id_produs }}" data-stoc="{{ produs.stoc }}">
+
+    <!-- LABORATORUL 10 - TASK 1, CERINTA 2: produs indisponibil -->
+    {% if produs.stoc == 0 %}
+        <p class="indisponibil">
+            Stoc: {{ produs.stoc }}
+            <strong class="stoc-limitat">Indisponibil</strong>
+        </p>
+    {% elif produs.stoc < STOC_MIN %}
+        <p class="stoc-limitat">Stoc limitat: {{ produs.stoc }} bucati</p>
+    {% else %}
+        <p>Stoc: {{ produs.stoc }}</p>
+    {% endif %}
+
+    {% if produs.stoc > 0 %}
+
+        <!-- LABORATORUL 10 - TASK 1, CERINTA 4: adaugare produs -->
+        <button type="button" class="adauga">Adauga in cos</button>
+
+        <div class="in-cos" hidden>
+
+            <!-- LABORATORUL 10 - TASK 1, CERINTA 10: marcaj cos -->
+            <strong>In cos</strong>
+
+            <!-- LABORATORUL 10 - TASK 1, CERINTA 7: scadere cantitate -->
+            <button type="button" class="minus">-</button>
+
+            <!-- LABORATORUL 10 - TASK 1, CERINTA 9: introducere cantitate -->
+            <input type="number" min="0" max="{{ produs.stoc }}">
+
+            <!-- LABORATORUL 10 - TASK 1, CERINTA 7: crestere cantitate -->
+            <button type="button" class="plus">+</button>
+
+            <!-- LABORATORUL 10 - TASK 1, CERINTA 6: stergere produs -->
+            <button type="button" class="sterge">Sterge din cos</button>
+
+        </div>
+
+    {% endif %}
+
+</div>

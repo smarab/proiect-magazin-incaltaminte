@@ -36,3 +36,6 @@ staticfiles/
 
 # Fisiere de logging
 *.log
+
+# LABORATORUL 10 - TASK 3, CERINTA 8: facturi generate
+/temporar-facturi/

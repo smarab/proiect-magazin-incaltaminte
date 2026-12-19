@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Factura KomfortSchuhe</title>
+
+    <style>
+        /* LABORATORUL 10 - TASK 3, CERINTA 7: stilizare factura */
+        @page {
+            size: A4;
+            margin: 18mm;
+        }
+
+        body {
+            font-family: sans-serif;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #20394c;
+            overflow-wrap: anywhere;
+        }
+
+        h1, footer {
+            background-color: #19354a;
+            color: white;
+            padding: 12px;
+        }
+
+        h2 {
+            font-size: 13pt;
+            margin-top: 0;
+        }
+
+        a {
+            color: #00645e;
+            text-decoration: underline;
+        }
+
+        article {
+            background-color: #edf5f5;
+            padding: 12px;
+            margin: 12px 0;
+            break-inside: avoid;
+        }
+
+        img {
+            float: right;
+            max-width: 90px;
+            max-height: 80px;
+        }
+
+        p {
+            margin: 4px 0;
+        }
+
+        footer {
+            break-inside: avoid;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LABORATORUL 10 - TASK 3, CERINTA 6: date factura -->
+    <h1>KomfortSchuhe | Factura #{{ comanda.id_comanda }}</h1>
+
+    <p>Data comenzii: {{ comanda.data_inregistrare|date:"d.m.Y H:i:s" }}</p>
+
+    <p>Client: {{ client.last_name }} {{ client.first_name }} ({{ client.username }})</p>
+
+    <p>E-mail: {{ client.email }}</p>
+
+    <p>Localitate: {{ client.localitate }}, {{ client.judet }}, {{ client.tara }}</p>
+
+    <p>Contact administrator: {{ administrator }}</p>
+
+    <!-- LABORATORUL 10 - TASK 3, CERINTA 4: detalii produse -->
+    {% for linie in linii %}
+
+        {% with p=linie.produs %}
+
+        <article>
+
+            {% if linie.imagine %}
+                <img src="{{ linie.imagine }}" alt="{{ p.nume }}">
+            {% endif %}
+
+            <h2>
+                <a href="{{ linie.url }}">{{ p.nume }}</a>
+            </h2>
+
+            <p>ID: {{ p.id_produs }}</p>
+            <p>Brand: {{ p.brand }}</p>
+            <p>Categorie: {{ p.categorie }}</p>
+            <p>Colectie: {{ p.colectie|default:"-" }}</p>
+            <p>Descriere: {{ p.descriere|default:"-" }}</p>
+            <p>Culoare: {{ p.culoare }}</p>
+            <p>Marimi: {{ p.marimi_disponibile|join:", "|default:"-" }}</p>
+            <p>Inchidere: {{ p.get_tip_inchidere_display }}</p>
+            <p>Impermeabil: {{ p.impermeabil|yesno:"Da,Nu" }}</p>
+            <p>Materiale: {{ p.materiale.all|join:", "|default:"-" }}</p>
+            <p>Taguri: {{ p.taguri|join:", "|default:"-" }}</p>
+            <p>Stoc: {{ p.stoc }}</p>
+            <p>Data lansarii: {{ p.data_lansare|date:"d.m.Y"|default:"-" }}</p>
+            <p>Data adaugarii: {{ p.data_adaugare|date:"d.m.Y H:i" }}</p>
+
+            <p>
+                <strong>
+                    Cantitate: {{ linie.cantitate }} |
+                    Pret unitar: {{ p.pret|floatformat:"2u" }} lei |
+                    Subtotal: {{ linie.subtotal|floatformat:"2u" }} lei
+                </strong>
+            </p>
+
+        </article>
+
+        {% endwith %}
+
+    {% endfor %}
+
+    <!-- LABORATORUL 10 - TASK 3, CERINTA 5: totaluri factura -->
+    <footer>
+        Total produse: {{ numar }} |
+        Pret final: {{ total|floatformat:"2u" }} lei
+    </footer>
+
+</body>
+</html>

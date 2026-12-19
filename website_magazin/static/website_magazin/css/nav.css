@@ -279,3 +279,8 @@ footer p {
 .mesaj-contact.mesaj-urgent {
     border-color: red;
 }
+
+/* LABORATORUL 10 - TASK 1, CERINTA 2: produse indisponibile */
+.indisponibil {
+    background-color: #eeeeee;
+}

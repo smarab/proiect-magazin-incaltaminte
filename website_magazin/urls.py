@@ -30,7 +30,8 @@ urlpatterns = [
     path("contact", views.contact, name="contact"),
     # LABORATORUL 5 - TASK 3, CERINTA 5.e: ruta mesaje
     path("mesaje", views.mesaje, name="mesaje"),
-    path("cos_virtual", views.pagina_in_constructie, name="cos_virtual"),
+    # LABORATORUL 10 - TASK 2, CERINTA 1: ruta cos
+    path("cos_virtual", views.cos_virtual, name="cos_virtual"),
     path("ghid_marimi", views.pagina_in_constructie, name="ghid_marimi"),
     path("livrare_retururi", views.pagina_in_constructie, name="livrare_retururi"),
     # LABORATORUL 5 - TASK 4, CERINTA 1: ruta adaugare produs

@@ -1,0 +1,39 @@
+{% extends "website_magazin/baza.html" %}
+{% load static %}
+
+{% block continut %}
+
+<h2>Cos virtual</h2>
+
+<!-- LABORATORUL 10 - TASK 2, CERINTA 3: ordonare produse -->
+<select id="ordine">
+    <option value="nume">Dupa nume</option>
+    <option value="pret">Dupa pret</option>
+</select>
+
+<!-- LABORATORUL 10 - TASK 2, CERINTA 1: afisare produse -->
+<table>
+    <thead>
+        <tr>
+            <th>Produs</th>
+            <th>Cantitate</th>
+            <th>Pret unitar</th>
+            <th>Subtotal</th>
+            <th>Actiuni</th>
+        </tr>
+    </thead>
+
+    <tbody id="produse-cos"></tbody>
+</table>
+
+<!-- LABORATORUL 10 - TASK 2, CERINTA 2: totaluri cos -->
+<p>Pret total: <span id="total">0.00</span> lei</p>
+<p>Numar total de obiecte: <span id="numar">0</span></p>
+
+<!-- LABORATORUL 10 - TASK 3, CERINTA 1: buton cumparare -->
+<button type="button" id="cumpara" data-csrf="{{ csrf_token }}">Cumpara</button>
+
+<!-- LABORATORUL 10 - TASK 2, CERINTA 1: import script cos -->
+<script src="{% static 'website_magazin/js/pagina_cos.js' %}" defer></script>
+
+{% endblock %}

@@ -31,13 +31,17 @@
 </p>
 
 <p>Data lansarii: {{ produs.data_lansare|date:"d.m.Y"|default:"Nespecificata" }}</p>
-<p>Stoc: {{ produs.stoc }}</p>
+{% comment %} <p>Stoc: {{ produs.stoc }}</p>
 <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 4: Stoc limitat sau epuizat -->
 {% if produs.stoc == 0 %}
     <p class="stoc-limitat">Stoc epuizat</p>
 {% elif produs.stoc < STOC_MIN %}
     <p class="stoc-limitat">Stoc limitat: {{ produs.stoc }} bucati</p>
-{% endif %}
+{% endif %} {% endcomment %}
+
+<!-- LABORATORUL 10 - TASK 1, CERINTELE 1, 2: afisare stoc -->
+{% include "website_magazin/cos_produs.html" %}
+
 <p>Data adaugarii: {{ produs.data_adaugare|date:"d.m.Y H:i" }}</p>
 
 <!-- Relatii ForeignKey -->
@@ -112,11 +116,16 @@
 
                 <p>Pret: {{ similar.pret }} lei</p>
             </a>
+            <!-- LABORATORUL 10 - TASK 1, CERINTELE 1, 2: stoc produse similare -->
+            {% include "website_magazin/cos_produs.html" with produs=similar %}
 
         </article>
     {% empty %}
         <p>Nu exista alte produse din aceasta categorie.</p>
     {% endfor %}
 </div>
+
+<!-- LABORATORUL 10 - TASK 1, CERINTELE 4-10: import script cos -->
+<script src="{% static 'website_magazin/js/cos.js' %}" defer></script>
 
 {% endblock %}

@@ -82,6 +82,11 @@ from django.contrib.contenttypes.models import ContentType
 from .models import Accesare
 # LABORATORUL 9 - TASK 5, CERINTA 6 - formatare mesaj html
 from django.utils.safestring import mark_safe
+# LABORATORUL 10 - TASK 3, CERINTA 2: import modele comanda & tranzactie
+from .models import Comanda, DetaliuComanda
+from django.db import transaction
+# LABORATORUL 10 - TASK 3, CERINTA 3: import generator pdf
+from weasyprint import HTML
 
 # LABORATOR 7 - TASK 4 - CERINTA 2: definire logger-e
 logger_debug = logging.getLogger('website_magazin.debug')
@@ -778,6 +783,10 @@ def produse(request, nume_categorie=None):
         messages.success(request, f"Sortarea produselor dupa {coloana} a fost aplicata.")
     else:
         lista_produse = lista_produse.order_by("id_produs")
+        
+        
+    # LABORATORUL 10 - TASK 1, CERINTA 3: indisponibile la final
+    lista_produse = list(lista_produse.exclude(stoc=0)) + list(lista_produse.filter(stoc=0))
 
     # LABORATORUL 4 - TASK QUERYSETS, CERINTA 6: Preluarea numarului paginii
     nr_pagina = request.GET.get("pagina", 1)
@@ -909,6 +918,9 @@ def detalii_produs(request, id_produs):
     ).exclude(
         id_produs=produs.id_produs
     ).order_by('?')[:K]
+    
+    # LABORATORUL 10 - TASK 1, CERINTA 3: ordonare produse similare
+    produse_similare = sorted(produse_similare, key=lambda p: p.stoc == 0)
 
     # Transmitem catre template
     return render(request, "website_magazin/produs.html", {
@@ -2122,3 +2134,137 @@ def interzis(request):
             }
         )
     )
+
+# LABORATORUL 10 - TASK 2, CERINTA 1: produse din cos
+def cos_virtual(request):
+    # LABORATORUL 10 - TASK 3, CERINTA 1: primire cos
+    if request.method == "POST":
+        return cumpara(request)
+    id_uri = request.GET.getlist("id")
+
+    if not id_uri:
+        return render(request, "website_magazin/cos.html")
+
+    produse = []
+
+    for produs in Produs.objects.filter(id_produs__in=id_uri):
+        produse.append({
+            "id": produs.id_produs,
+            "nume": produs.nume,
+            "pret": int(produs.pret * 100),
+            "stoc": produs.stoc,
+
+            # LABORATORUL 10 - TASK 2, CERINTA 5: link produs
+            "url": produs.get_absolute_url()
+        })
+
+    return HttpResponse(json.dumps(produse), content_type="application/json")
+
+# LABORATORUL 10 - TASK 3, CERINTA 2: salvare comanda
+@transaction.atomic
+def cumpara(request):
+    client = request.user
+
+    if not client.is_authenticated or not client.email:
+        return HttpResponse("Autentifica-te cu un cont cu e-mail.", status=403)
+
+    try:
+        cos = json.loads(request.body)
+    except ValueError:
+        return HttpResponse("Cos invalid.", status=400)
+
+    if not isinstance(cos, dict) or not cos:
+        return HttpResponse("Cos gol sau invalid.", status=400)
+
+    for cheie, cantitate in cos.items():
+        if not re.fullmatch(r"[1-9][0-9]{0,9}", cheie) or type(cantitate) is not int or cantitate < 1:
+            return HttpResponse("Produs sau cantitate invalida.", status=400)
+
+    produse = Produs.objects.filter(id_produs__in=cos.keys())
+
+    if len(produse) != len(cos):
+        return HttpResponse("Un produs nu mai exista.", status=400)
+    
+    linii = []
+    numar = 0
+    total = 0
+
+    for produs in produse:
+        cantitate = cos[str(produs.id_produs)]
+
+        if cantitate > produs.stoc:
+            return HttpResponse(f"Stoc insuficient pentru {produs.nume}.", status=400)
+
+        # LABORATORUL 10 - TASK 3, CERINTA 4: date produs
+        subtotal = produs.pret * cantitate
+
+        linii.append({
+            "produs": produs,
+            "cantitate": cantitate,
+            "subtotal": subtotal,
+            "url": request.build_absolute_uri(produs.get_absolute_url()),
+            "imagine": (settings.MEDIA_ROOT / produs.imagine.name).as_uri() if produs.imagine else ""
+        })
+
+        # LABORATORUL 10 - TASK 3, CERINTA 5: calcul totaluri
+        numar += cantitate
+        total += subtotal
+        
+    # LABORATORUL 10 - TASK 3, CERINTA 2: inregistrare produse
+    comanda = Comanda.objects.create(
+        utilizator=client,
+        prin_curier=False,
+        status="inregistrata"
+    )
+
+    for linie in linii:
+        DetaliuComanda.objects.create(
+            comanda=comanda,
+            produs=linie["produs"],
+            cantitate=linie["cantitate"]
+        )
+        
+    # LABORATORUL 10 - TASK 3, CERINTA 6: date factura
+    continut = render_to_string("website_magazin/factura.html", {
+        "comanda": comanda,
+        "client": client,
+        "administrator": settings.ADMINS[1],
+        "linii": linii,
+        "numar": numar,
+        "total": total
+    })
+    
+    # LABORATORUL 10 - TASK 3, CERINTA 3: generare pdf
+    pdf = HTML(string=continut).write_pdf()
+    
+    # LABORATORUL 10 - TASK 3, CERINTA 8: salvare factura
+    folder = settings.BASE_DIR / "temporar-facturi" / client.username
+
+    if folder.resolve().parent != (settings.BASE_DIR / "temporar-facturi").resolve():
+        raise ValueError("Director invalid.")
+
+    folder.mkdir(parents=True, exist_ok=True)
+
+    fisier = folder / f"factura-{int(comanda.data_inregistrare.timestamp())}.pdf"
+
+    with fisier.open("xb") as destinatie:
+        destinatie.write(pdf)
+        
+    # LABORATORUL 10 - TASK 3, CERINTA 3: trimitere factura
+    email = EmailMultiAlternatives(
+        subject="Factura KomfortSchuhe",
+        body="Gasesti factura comenzii tale in atasament.",
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[client.email]
+    )
+
+    email.attach(fisier.name, pdf, "application/pdf")
+
+    try:
+        if not email.send():
+            raise RuntimeError("Factura nu a fost trimisa.")
+    except Exception:
+        fisier.unlink()
+        raise
+
+    return HttpResponse("{}", content_type="application/json")
