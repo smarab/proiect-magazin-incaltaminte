@@ -189,7 +189,7 @@ logger_critical = logging.getLogger('website_magazin.critical')
 
 # LABORATORUL 1 - CERINTA 2: Pagina principala
 def index(request):
-    # LABORATORUL 1 - CERINTA 4: Crearea accesărilor
+    # LABORATORUL 1 - CERINTA 4: Crearea accesarilor
     url = request.build_absolute_uri() # LABORATORUL 1 - CERINTA 6: Obtinere URL absolut
 
     # LABORATORUL 1 - CERINTA 4: Varianta initiala
@@ -216,7 +216,7 @@ def index(request):
 # LABORATORUL 1 - CERINTA 3: Data si ora
 def info(request):
 
-    # LABORATORUL 1 - CERINTA 4: Crearea accesărilor
+    # LABORATORUL 1 - CERINTA 4: Crearea accesarilor
     url = request.build_absolute_uri() # LABORATORUL 1 - CERINTA 6: Obtinere URL absolut
 
     # LABORATORUL 1 - CERINTA 4: Varianta initiala
