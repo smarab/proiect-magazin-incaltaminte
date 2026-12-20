@@ -28,6 +28,10 @@ from django.contrib.sitemaps.views import sitemap
 from website_magazin.models import Produs, Categorie
 from website_magazin.sitemaps import VederiStaticeSitemap
 
+# LABORATORUL 11 - TASK 8
+from django.conf.urls.i18n import i18n_patterns
+from website_magazin import views
+
 
 # LABORATORUL 9 - TASK 2, CERINTA 1 - informatii produse
 info_produse = {
@@ -75,6 +79,12 @@ urlpatterns = [
         name='django.contrib.sitemaps.views.sitemap'
     ),
 ]
+
+# LABORATORUL 11 - TASK 8: ruta multilingva
+urlpatterns += i18n_patterns(
+    path("aplicatie/despre", views.despre, name="despre"),
+    prefix_default_language=False
+)
 
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Servirea fisierelor media
 if settings.DEBUG:

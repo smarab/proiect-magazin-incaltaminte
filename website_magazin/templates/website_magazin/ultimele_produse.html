@@ -1,0 +1,30 @@
+{# LABORATORUL 11 - TASK 7: import static #}
+{% load static %}
+
+{# LABORATORUL 11 - TASK 7: verificare vizualizari #}
+{% if vizualizari %}
+
+    <h3>Ultimele produse vizualizate astazi</h3>
+
+    {# LABORATORUL 11 - TASK 7: afisare produse #}
+    <ul class="produse-vizualizate">
+        {% for vizualizare in vizualizari %}
+            <li>
+                <p>{{ vizualizare.produs.nume }}</p>
+
+                {% if vizualizare.produs.imagine %}
+                    <img src="{{ vizualizare.produs.imagine.url }}"
+                        alt="{{ vizualizare.produs.nume }}"
+                        class="imagine-produs">
+                {% else %}
+                    <img src="{% static 'website_magazin/imagini/no_image.jpg' %}"
+                        alt="Imagine indisponibila"
+                        class="imagine-produs">
+                {% endif %}
+
+                <p>Pret: {{ vizualizare.produs.pret }} RON</p>
+            </li>
+        {% endfor %}
+    </ul>
+
+{% endif %}

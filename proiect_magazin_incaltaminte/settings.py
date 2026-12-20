@@ -32,6 +32,9 @@ SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
+# LABORATORUL 11 - TASK 3: adrese interne
+INTERNAL_IPS = ["127.0.0.1", "::1"]
+
 ALLOWED_HOSTS = []
 
 
@@ -54,6 +57,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    # LABORATORUL 11 - TASK 8: middleware limba
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -73,11 +78,15 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
+                # LABORATORUL 11 - TASK 3: procesor debug
+                'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 # LABORATORUL 2 - TASK 2, CERINTA 6: Inregistrarea context processorului
                 'website_magazin.context_processors.date_firma',
+                # LABORATORUL 11 - TASK 4: inregistrare procesor
+                'website_magazin.context_processors.program_clienti',
             ],
         },
     },
@@ -124,13 +133,35 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+# LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'Europe/Bucharest'
+# TIME_ZONE = 'Europe/Bucharest'
+
+# USE_I18N = True
+
+# USE_TZ = True
+
+# LANGUAGE_CODE = 'en-us'
+
+# LABORATORUL 11 - TASK 8: limba implicita
+LANGUAGE_CODE = "ro"
+
+TIME_ZONE = "Europe/Bucharest"
 
 USE_I18N = True
 
 USE_TZ = True
+
+# LABORATORUL 11 - TASK 8: limbi disponibile
+LANGUAGES = [
+    ("ro", "Romana"),
+    ("en", "English"),
+]
+
+# LABORATORUL 11 - TASK 8: director traduceri
+LOCALE_PATHS = [
+    BASE_DIR / "traduceri_site",
+]
 
 
 # Static files (CSS, JavaScript, Images)
@@ -343,3 +374,14 @@ ORA_ARHIVARE = "23:00"
 
 # LABORATORUL 9 - TASK 5 - CERINTA 10: interval notificare in zile
 NZL = 3
+
+# LABORATORUL 11 - TASK 1: configurare cache
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "inregistrari_cache",
+    }
+}
+
+# LABORATORUL 11 - TASK 7: limita afisare
+VIZ_PROD = 3

@@ -14,7 +14,8 @@ urlpatterns = [
     path("log", views.log, name="log"),
     # LABORATORUL 2 - TASK 1, CERINTA 5: Ruta pentru paginile istoric si despre
     path("istoric", views.istoric, name="istoric"),
-    path("despre", views.despre, name="despre"),
+    # LABORATORUL 11 - TASK 8: mutare ruta
+    # path("despre", views.despre, name="despre"),
     # LABORATORUL 2 - TASK 1, CERINTA 5: Ruta pentru accesari individuale
     re_path(r"^accesare(?P<id>\d+)$", views.detalii_accesare, name="detalii_accesare"),
     # LABORATORUL 2 - TASK 2, CERINTA 4: Rutele paginilor din documentatie
@@ -61,4 +62,6 @@ urlpatterns = [
     path("accesare_oferta", views.accesare_oferta, name="accesare_oferta"),
     # LABORATORUL 8, TASK 3, CERINTA 5 - ruta pagina oferta
     path("oferta", views.oferta, name="oferta"),
+    # LABORATORUL 11 - TASK 2, CERINTA 3: ruta nota
+    path("nota/<int:id_produs>/", views.acorda_nota, name="acorda_nota"),
 ]

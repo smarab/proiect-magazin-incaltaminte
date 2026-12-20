@@ -1,7 +1,13 @@
 {% extends "website_magazin/baza.html" %}
 {% load static %}
 
+{# LABORATORUL 11 - TASK 5: import taguri #}
+{% load taguri_custom %}
+
 {% block continut %}
+
+{# LABORATORUL 11 - TASK 5: produsul zilei #}
+{% produsul_zilei %}
 
 <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 1: Afisarea tuturor produselor -->
 
@@ -275,5 +281,8 @@
 
 <!-- LABORATORUL 10 - TASK 1, CERINTELE 4-10: import script cos -->
 <script src="{% static 'website_magazin/js/cos.js' %}" defer></script>
+
+{# LABORATORUL 11 - TASK 7: produse vizualizate #}
+{% ultimele_produse user %}
 
 {% endblock %}

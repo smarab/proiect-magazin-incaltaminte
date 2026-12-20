@@ -284,3 +284,38 @@ footer p {
 .indisponibil {
     background-color: #eeeeee;
 }
+
+/* LABORATORUL 11 - TASK 5: stilizare banner */
+.produsul-zilei {
+    background-color: #ffcc66;
+    color: #26374a;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 8px;
+}
+
+/* LABORATORUL 11 - TASK 6: ascundere euro */
+.pret-euro {
+    display: none;
+}
+
+/* LABORATORUL 11 - TASK 6: afisare euro */
+.pret-ron:hover + .pret-euro {
+    display: inline;
+}
+
+/* LABORATORUL 11 - TASK 7: afisare orizontala */
+.produse-vizualizate {
+    display: flex;
+    list-style: none;
+    padding: 0;
+}
+
+/* LABORATORUL 11 - TASK 7: distribuire produse */
+.produse-vizualizate li {
+    flex: 1;
+    text-align: center;
+}

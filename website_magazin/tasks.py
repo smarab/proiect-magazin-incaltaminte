@@ -15,6 +15,14 @@ from django.db.models import Q
 from .models import Accesare
 import json
 from zipfile import ZipFile, ZIP_DEFLATED
+# LABORATORUL 11 - TASK 2, CERINTA 1: import calendar
+from calendar import monthrange
+# LABORATORUL 11 - TASK 2, CERINTELE 1, 6: import modele
+from .models import DetaliuComanda, Nota
+# LABORATORUL 11 - TASK 2, CERINTA 2: import template
+from django.template.loader import render_to_string
+# LABORATORUL 11 - TASK 2, CERINTA 3: import reverse
+from django.urls import reverse
 
 # LABORATORUL 9 - TASK 3, CERINTA 1 - initializare logger
 logger_info = logging.getLogger("website_magazin.info")
@@ -195,3 +203,77 @@ def verifica_profiluri_incomplete():
         notificare_profil=True,
         ultima_notificare_profil=acum
     )
+
+# LABORATORUL 11 - TASK 2, CERINTA 1: calcul luna
+def luna_urmatoare(achizitie, referinta):
+
+    luna = referinta.month % 12 + 1
+    an = referinta.year + (referinta.month == 12)
+
+    zi = min(achizitie.day, monthrange(an, luna)[1])
+
+    return achizitie.replace(
+        year=an,
+        month=luna,
+        day=zi
+    )
+
+# LABORATORUL 11 - TASK 2, CERINTA 1: trimitere feedback
+def trimite_feedback():
+
+    acum = timezone.localtime()
+
+    detalii = DetaliuComanda.objects.filter(
+        data_feedback__lte=acum
+    )
+
+    for detaliu in detalii:
+
+        utilizator = detaliu.comanda.utilizator
+        produs = detaliu.produs
+
+        # LABORATORUL 11 - TASK 2, CERINTA 6: verificare nota
+        if Nota.objects.filter(
+            utilizator=utilizator,
+            produs=produs
+        ).exists():
+
+            detaliu.data_feedback = None
+            detaliu.save(update_fields=["data_feedback"])
+            continue
+
+        # LABORATORUL 11 - TASK 2, CERINTA 3: generare link
+        link = "http://127.0.0.1:8000" + reverse(
+            "acorda_nota",
+            args=[produs.pk]
+        )
+
+        # LABORATORUL 11 - TASK 2, CERINTA 2: generare email
+        continut = render_to_string(
+            "website_magazin/email_feedback.html",
+            {
+                "utilizator": utilizator,
+                "produs": produs,
+                "link": link,
+                "note": range(1, 6)
+            }
+        )
+
+        # LABORATORUL 11 - TASK 2, CERINTA 1: trimitere email
+        send_mail(
+            f"Feedback pentru {produs.nume}",
+            f"Ce nota acorzi produsului {produs.nume}?",
+            settings.DEFAULT_FROM_EMAIL,
+            [utilizator.email],
+            html_message=continut
+        )
+
+        # LABORATORUL 11 - TASK 2, CERINTA 1: reprogramare lunara
+        achizitie = timezone.localtime(
+            detaliu.comanda.data_inregistrare
+        )
+
+        urmatoarea = luna_urmatoare(achizitie, acum)
+
+        detaliu.data_feedback = urmatoarea
+        detaliu.save(update_fields=["data_feedback"])

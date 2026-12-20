@@ -1,5 +1,7 @@
 # LABORATORUL 9 - TASK 5 - CERINTA 8: import messages
 from django.contrib import messages
+# LABORATORUL 11 - TASK 3: import procesor debug
+from django.template.context_processors import debug
 
 
 # LABORATORUL 1 - CERINTA 8: Middleware pentru obtinerea IP-ului
@@ -26,5 +28,17 @@ class Middleware:
             request.user.notificare_profil = False
             request.user.save(update_fields=["notificare_profil"])
 
+        # response = self.get_response(request)
+        # return response
+
+        # LABORATORUL 11 - TASK 3: preluare comenzi
+        request.comenzi_sql = debug(request).get("sql_queries")
+
         response = self.get_response(request)
+
+        # LABORATORUL 11 - TASK 3: salvare comenzi
+        if hasattr(request, "accesare") and request.comenzi_sql:
+            request.accesare.comenzi_sql = list(request.comenzi_sql())
+            request.accesare.save(update_fields=["comenzi_sql"])
+
         return response

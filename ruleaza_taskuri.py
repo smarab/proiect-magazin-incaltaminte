@@ -115,6 +115,9 @@ def run_scheduler():
     # LABORATORUL 9 - TASK 5 - CERINTA 9: verificare zilnica profiluri
     schedule.every().day.do(tasks.verifica_profiluri_incomplete)
 
+    # LABORATORUL 11 - TASK 2, CERINTA 1: verificare feedback
+    schedule.every().minute.do(tasks.trimite_feedback)
+
 
     # LABORATORUL 9 - TASK 3 - afisare taskuri programate
     print(schedule.jobs)

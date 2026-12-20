@@ -683,6 +683,9 @@ class DetaliuComanda(models.Model):
     )
     cantitate = models.IntegerField()
 
+    # LABORATORUL 11 - TASK 2, CERINTA 1: programare feedback
+    data_feedback = models.DateTimeField(null=True)
+
 # LABORATORUL 6 - TASK 2 - CERINTA 2 - model review
 class Review(models.Model):
     id_review = models.AutoField(primary_key=True)
@@ -800,6 +803,8 @@ class Accesare(models.Model):
     ip_client = models.GenericIPAddressField(null=True, blank=True)
     parametri = models.JSONField(default=dict, blank=True)
     data = models.DateTimeField(default=timezone.now)
+    # LABORATORUL 11 - TASK 3: comenzi sql
+    comenzi_sql = models.JSONField(null=True)
 
     # LABORATORUL 1 - CERINTA 5: Lista parametrilor
     def lista_parametri(self):
@@ -845,3 +850,30 @@ class Accesare(models.Model):
     # LABORATORUL 1 - CERINTA 9: Afisarea datelor unei accesari
     def __str__(self):
         return f"id: {self.id}\nip_client: {self.ip_client}\nstring_url: {self.string_url()}\npagina: {self.pagina()}\ncalculeaza_data: {self.calculeaza_data()}\nlista_parametri: {self.lista_parametri()}"
+
+
+# LABORATORUL 11 - TASK 2, CERINTA 5: model nota
+class Nota(models.Model):
+
+    utilizator = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE
+    )
+
+    produs = models.ForeignKey(
+        Produs,
+        on_delete=models.CASCADE
+    )
+
+    nota = models.IntegerField()
+
+    data = models.DateTimeField(auto_now_add=True)
+
+    # LABORATORUL 11 - TASK 2, CERINTA 5: unicitate nota
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["utilizator", "produs"],
+                name="nota_unica_utilizator_produs"
+            )
+        ]

@@ -1,7 +1,13 @@
 {% extends "website_magazin/baza.html" %}
 {% load static %}
 
+{# LABORATORUL 11 - TASK 5: import taguri #}
+{% load taguri_custom %}
+
 {% block continut %}
+
+{# LABORATORUL 11 - TASK 5: produsul zilei #}
+{% produsul_zilei %}
 
 <!-- Pagina individuala a produsului -->
 
@@ -17,7 +23,9 @@
 <!-- Detalii produs -->
 <p>Identificator: {{ produs.id_produs }}</p>
 <p>Descriere: {{ produs.descriere }}</p>
-<p>Pret: {{ produs.pret }} lei</p>
+{% comment %} <p>Pret: {{ produs.pret }} lei</p> {% endcomment %}
+{# LABORATORUL 11 - TASK 6: conversie pret #}
+<p>{% pret_euro %}Pret: {{ produs.pret }} RON{% endpret_euro %}</p>
 <p>Marimi: {{ produs.marimi_disponibile|join:", " }}</p>
 <p>Culoare: {{ produs.culoare }}</p>
 <p>Tip inchidere: {{ produs.tip_inchidere }}</p>
@@ -127,5 +135,8 @@
 
 <!-- LABORATORUL 10 - TASK 1, CERINTELE 4-10: import script cos -->
 <script src="{% static 'website_magazin/js/cos.js' %}" defer></script>
+
+{# LABORATORUL 11 - TASK 7: produse vizualizate #}
+{% ultimele_produse user %}
 
 {% endblock %}

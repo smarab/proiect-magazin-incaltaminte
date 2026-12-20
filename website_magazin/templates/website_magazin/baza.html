@@ -1,7 +1,11 @@
 <!-- LABORATORUL 2 - TASK 2, CERINTA 2: Template general cu header, main si footer -->
 {% load static %}
+{# LABORATORUL 11 - TASK 1, CERINTA 1: import cache #}
+{% load cache %}
 <!DOCTYPE html>
-<html lang="ro">
+{% comment %} <html lang="ro"> {% endcomment %}
+{# LABORATORUL 11 - TASK 8: limba paginii #}
+<html lang="{{ request.LANGUAGE_CODE|default:'ro' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,6 +25,9 @@
     <h1>KomfortSchuhe</h1>
 
     <!-- LABORATORUL 2 - TASK 2, CERINTA 4: Meniu cu submeniuri si linkuri generate cu url -->
+    <!-- LABORATORUL 2 - TASK 2, CERINTA 4: Meniu cu submeniuri si linkuri generate cu url -->
+    {# LABORATORUL 11 - TASK 1, CERINTA 1: memorare meniu #}
+    {% cache 300 meniu user.id %}
     <nav>
         <ul>
             <li>
@@ -88,6 +95,7 @@
             {% endif %}
         </ul>
     </nav>
+    {% endcache %}
 </header>
 
     <main>
@@ -116,6 +124,15 @@
     <p>Adresa: {{ date_firma.adresa }}</p>
     <p>Email: {{ date_firma.email }}</p>
     <p>Program: {{ date_firma.program }}</p>
+
+    {# LABORATORUL 11 - TASK 4: disponibilitate clienti #}
+    <p>
+        {% if ora_inchidere %}
+            Puteti contacta azi departamentul "Relatii cu clientii" pana la ora {{ ora_inchidere }}.
+        {% else %}
+            Serviciul "Relatii cu Clientii" este indisponibil la aceasta ora.
+        {% endif %}
+    </p>
 
     <p>IP utilizator: {{ ip_client }}</p>
 </footer>

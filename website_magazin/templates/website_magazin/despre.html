@@ -1,12 +1,50 @@
 {% extends "website_magazin/baza.html" %}
 {% load static %}
 
+{# LABORATORUL 11 - TASK 8: import traduceri #}
+{% load i18n %}
+
+{# LABORATORUL 11 - TASK 8: import timezone #}
+{% load tz %}
+
 {% block continut %}
+
+    {# LABORATORUL 11 - TASK 8: selectare limba #}
+    <p>
+        <a href="/aplicatie/despre">{% trans "Romana" %}</a>
+        |
+        <a href="/en/aplicatie/despre">{% trans "Engleza" %}</a>
+    </p>
+
     <!-- LABORATORUL 2 - TASK 2, CERINTA 8: Imagine pentru pagina despre -->
     <h2>{{ titlu }}</h2>
+
     <p>{{ descriere }}</p>
 
     <img src="{% static 'website_magazin/imagini/despre.jpg' %}"
-        alt="Incaltaminte sport pentru femei"
+        alt="{% trans 'Incaltaminte sport pentru femei' %}"
         style="max-width: 100%; width: 400px; height: auto;">
+
+    {# LABORATORUL 11 - TASK 8: afisare branduri #}
+    <h3>{% trans "Brandurile noastre" %}</h3>
+
+    <ul>
+        {% for brand in branduri %}
+            <li>
+                {% trans "Brand" %}: {{ brand.nume }}
+
+                {% if brand.an_infiintare %}
+                    - {% trans "Anul infiintarii" %}: {{ brand.an_infiintare }}
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+
+    {# LABORATORUL 11 - TASK 8: ora locala #}
+    {% timezone fus_orar %}
+        <p>{% trans "Ora locala" %}: {% now "H:i:s" %}</p>
+    {% endtimezone %}
+
+    <p>{% trans "Fus orar" %}: {{ fus_orar }}</p>
+
 {% endblock %}

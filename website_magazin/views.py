@@ -87,6 +87,18 @@ from .models import Comanda, DetaliuComanda
 from django.db import transaction
 # LABORATORUL 10 - TASK 3, CERINTA 3: import generator pdf
 from weasyprint import HTML
+# LABORATORUL 11 - TASK 1, CERINTELE 2-3
+from django.core.cache import cache
+from django.views.decorators.cache import cache_page
+from django.views.decorators.vary import vary_on_cookie
+# LABORATORUL 11 - TASK 2, CERINTA 5: import nota
+from .models import Nota
+# LABORATORUL 11 - TASK 4: import program
+from .context_processors import program_clienti
+# LABORATORUL 11 - TASK 8
+from django.utils.translation import gettext
+from .models import Brand
+
 
 # LABORATOR 7 - TASK 4 - CERINTA 2: definire logger-e
 logger_debug = logging.getLogger('website_magazin.debug')
@@ -188,7 +200,8 @@ def index(request):
     parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
-    accesare = Accesare.objects.create(
+    # LABORATORUL 11 - TASK 3: asociere accesare
+    accesare = request.accesare = Accesare.objects.create(
         url=url,
         ip_client=ip_client,
         parametri=parametri
@@ -214,7 +227,8 @@ def info(request):
     parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
-    accesare = Accesare.objects.create(
+    # LABORATORUL 11 - TASK 3: asociere accesare
+    accesare = request.accesare = Accesare.objects.create(
         url=url,
         ip_client=ip_client,
         parametri=parametri
@@ -294,7 +308,8 @@ def log(request):
     ip_client = request.ip_client
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
-    accesare = Accesare.objects.create(
+    # LABORATORUL 11 - TASK 3: asociere accesare
+    accesare = request.accesare = Accesare.objects.create(
         url=url,
         ip_client=ip_client,
         parametri=parametri
@@ -427,10 +442,19 @@ def log(request):
     tabel = request.GET.get("tabel")
 
     if "tabel" in request.GET:
-        if tabel == "tot":
-            coloane = ["id", "url", "ip_client", "parametri", "data"]
-        else:
-            coloane = tabel.split(",")
+        # if tabel == "tot":
+        #     coloane = ["id", "url", "ip_client", "parametri", "data"]
+        # else:
+        #     coloane = tabel.split(",")
+
+        # LABORATORUL 11 - TASK 3: coloane accesare
+        coloane = ["id", "url", "ip_client", "parametri", "data"]
+
+        if tabel != "tot":
+            coloane = [
+                coloana for coloana in tabel.split(",")
+                if coloana in coloane
+            ]
 
         continut += "<table>"
         continut += "<tr>"
@@ -477,10 +501,33 @@ def log(request):
     if ultimele != "" and ultimele > numar_disponibile:
         continut += f"Exista doar {numar_disponibile} accesari fata de {ultimele} accesari cerute"
 
+    # # LABORATORUL 2 - TASK 2, CERINTA 6: Afisarea jurnalului cu footer comun
+    # return render(request, "website_magazin/log.html", {
+    #     "continut": continut
+
     # LABORATORUL 2 - TASK 2, CERINTA 6: Afisarea jurnalului cu footer comun
-    return render(request, "website_magazin/log.html", {
-        "continut": continut
-})
+    context = {"continut": continut}
+
+    # LABORATORUL 11 - TASK 3: verificare parametru
+    if request.GET.get("sql") == "true" and request.comenzi_sql:
+
+        total_sql = 0
+
+        for accesare in accesari_de_afisat:
+
+            # LABORATORUL 11 - TASK 3: accesare curenta
+            if accesare.pk == request.accesare.pk:
+                accesare.comenzi_sql = list(request.comenzi_sql())
+
+            # LABORATORUL 11 - TASK 3: calcul total
+            total_sql += len(accesare.comenzi_sql or [])
+
+        # LABORATORUL 11 - TASK 3: transmitere rezultate
+        context["accesari_sql"] = accesari_de_afisat
+        context["total_sql"] = total_sql
+
+    return render(request, "website_magazin/log.html", context)
+
 
 # LABORATORUL 2 - TASK 1, CERINTA 5: Paginile istoric si despre
 def istoric(request):
@@ -489,7 +536,8 @@ def istoric(request):
     parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
-    accesare = Accesare.objects.create(
+    # LABORATORUL 11 - TASK 3: asociere accesare
+    accesare = request.accesare = Accesare.objects.create(
         url=url,
         ip_client=ip_client,
         parametri=parametri
@@ -508,7 +556,8 @@ def despre(request):
     parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
-    accesare = Accesare.objects.create(
+    # LABORATORUL 11 - TASK 3: asociere accesare
+    accesare = request.accesare = Accesare.objects.create(
         url=url,
         ip_client=ip_client,
         parametri=parametri
@@ -522,10 +571,28 @@ def despre(request):
     # """)
 
     # LABORATORUL 2 - TASK 2, CERINTA 6: Afisarea paginii despre cu footer comun
+    # return render(request, "website_magazin/despre.html", {
+    #     "titlu": "Despre KomfortSchuhe",
+    #     "descriere": "KomfortSchuhe este un magazin online specializat in incaltaminte sport pentru femei. Ne propunem sa oferim produse care imbina confortul, functionalitatea si stilul."
+    # })
+
+    # LABORATORUL 11 - TASK 8: stabilire fus
+    if request.LANGUAGE_CODE == "en":
+        fus_orar = "Europe/London"
+    else:
+        fus_orar = "Europe/Bucharest"
+
+    # LABORATORUL 11 - TASK 8: pagina multilingva
     return render(request, "website_magazin/despre.html", {
-        "titlu": "Despre KomfortSchuhe",
-        "descriere": "KomfortSchuhe este un magazin online specializat in incaltaminte sport pentru femei. Ne propunem sa oferim produse care imbina confortul, functionalitatea si stilul."
+        "titlu": gettext("Despre KomfortSchuhe"),
+        "descriere": gettext(
+            "KomfortSchuhe este un magazin online specializat in incaltaminte sport pentru femei. Ne propunem sa oferim produse care imbina confortul, functionalitatea si stilul."
+        ),
+        "branduri": Brand.objects.all(),
+        "fus_orar": fus_orar
     })
+
+
 
 # LABORATORUL 2 - TASK 1, CERINTA 5: Afisarea detaliilor unei accesari dupa ID
 def detalii_accesare(request, id):
@@ -534,7 +601,8 @@ def detalii_accesare(request, id):
     parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
-    accesare = Accesare.objects.create(
+    # LABORATORUL 11 - TASK 3: asociere accesare
+    accesare = request.accesare = Accesare.objects.create(
         url=url,
         ip_client=ip_client,
         parametri=parametri
@@ -580,7 +648,8 @@ def pagina_in_constructie(request):
     parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
-    accesare = Accesare.objects.create(
+    # LABORATORUL 11 - TASK 3: asociere accesare
+    accesare = request.accesare = Accesare.objects.create(
         url=url,
         ip_client=ip_client,
         parametri=parametri
@@ -603,7 +672,8 @@ def produse(request, nume_categorie=None):
     parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
-    accesare = Accesare.objects.create(
+    # LABORATORUL 11 - TASK 3: asociere accesare
+    accesare = request.accesare = Accesare.objects.create(
         url=url,
         ip_client=ip_client,
         parametri=parametri
@@ -639,8 +709,18 @@ def produse(request, nume_categorie=None):
     # LABORATORUL 5 - TASK 2, CERINTA 1: preluare date formular
     date_formular = request.GET.copy()
 
+    # LABORATORUL 11 - TASK 1, CERINTA 3: identificare sesiune
+    if not request.session.session_key:
+        request.session.create()
+
+    cheie_paginare = f"produse_pe_pagina_{request.session.session_key}"
+
+    # LABORATORUL 11 - TASK 1, CERINTA 3: preluare paginare
+    produse_pe_pagina = cache.get(cheie_paginare, settings.PROD_PER_PAG)
+
     # LABORATORUL 5 - TASK 2, CERINTA 10: valori implicite
-    date_formular.setdefault("produse_pe_pagina", str(settings.PROD_PER_PAG))
+    # date_formular.setdefault("produse_pe_pagina", str(settings.PROD_PER_PAG))
+    date_formular.setdefault("produse_pe_pagina", str(produse_pe_pagina))
     date_formular.setdefault("nr_coloane", "3")
 
     # LABORATORUL 5 - TASK 2, CERINTA 9: verificare categorie
@@ -662,8 +742,11 @@ def produse(request, nume_categorie=None):
             attrs={"readonly": "readonly"}
         )
 
-    # LABORATORUL 5 - TASK 2, CERINTA 7, 8: afisare implicita
-    produse_pe_pagina = settings.PROD_PER_PAG
+    # # LABORATORUL 5 - TASK 2, CERINTA 7, 8: afisare implicita
+    # produse_pe_pagina = settings.PROD_PER_PAG
+    # nr_coloane = 3
+
+    # LABORATORUL 5 - TASK 2, CERINTA 8: afisare implicita
     nr_coloane = 3
 
     # LABORATORUL 5 - TASK 2, CERINTA 2, 5: validare formular
@@ -733,10 +816,19 @@ def produse(request, nume_categorie=None):
         if date["materiale"]:
             lista_produse = lista_produse.filter(materiale=date["materiale"])
 
-        # LABORATORUL 5 - TASK 2, CERINTA 7: numar produse pagina
-        produse_pe_pagina = int(
-            date["produse_pe_pagina"] or settings.PROD_PER_PAG
-        )
+        # # LABORATORUL 5 - TASK 2, CERINTA 7: numar produse pagina
+        # produse_pe_pagina = int(
+        #     date["produse_pe_pagina"] or settings.PROD_PER_PAG
+        # )
+
+        # LABORATORUL 11 - TASK 1, CERINTA 3: memorare paginare
+        if date["produse_pe_pagina"]:
+            numar_produse = int(date["produse_pe_pagina"])
+
+            if numar_produse != produse_pe_pagina:
+                produse_pe_pagina = numar_produse
+                cache.set(cheie_paginare, produse_pe_pagina, timeout=None)
+
         # LABORATORUL 5 - TASK 2, CERINTA 8: numar coloane
         nr_coloane = int(date["nr_coloane"] or "3")
         # LABORATORUL 5 - TASK 2, CERINTA 7: avertisment repaginare
@@ -783,8 +875,8 @@ def produse(request, nume_categorie=None):
         messages.success(request, f"Sortarea produselor dupa {coloana} a fost aplicata.")
     else:
         lista_produse = lista_produse.order_by("id_produs")
-        
-        
+
+
     # LABORATORUL 10 - TASK 1, CERINTA 3: indisponibile la final
     lista_produse = list(lista_produse.exclude(stoc=0)) + list(lista_produse.filter(stoc=0))
 
@@ -873,7 +965,8 @@ def detalii_produs(request, id_produs):
     parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
-    accesare = Accesare.objects.create(
+    # LABORATORUL 11 - TASK 3: asociere accesare
+    accesare = request.accesare = Accesare.objects.create(
         url=url,
         ip_client=ip_client,
         parametri=parametri
@@ -918,7 +1011,7 @@ def detalii_produs(request, id_produs):
     ).exclude(
         id_produs=produs.id_produs
     ).order_by('?')[:K]
-    
+
     # LABORATORUL 10 - TASK 1, CERINTA 3: ordonare produse similare
     produse_similare = sorted(produse_similare, key=lambda p: p.stoc == 0)
 
@@ -970,7 +1063,8 @@ def contact(request):
     parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
-    accesare = Accesare.objects.create(
+    # LABORATORUL 11 - TASK 3: asociere accesare
+    accesare = request.accesare = Accesare.objects.create(
         url=url,
         ip_client=ip_client,
         parametri=parametri
@@ -1196,7 +1290,8 @@ def mesaje(request):
     parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
-    accesare = Accesare.objects.create(
+    # LABORATORUL 11 - TASK 3: asociere accesare
+    accesare = request.accesare = Accesare.objects.create(
         url=url,
         ip_client=ip_client,
         parametri=parametri
@@ -1267,7 +1362,8 @@ def adaugare_produs(request):
     parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
-    accesare = Accesare.objects.create(
+    # LABORATORUL 11 - TASK 3: asociere accesare
+    accesare = request.accesare = Accesare.objects.create(
         url=url,
         ip_client=ip_client,
         parametri=parametri
@@ -1902,6 +1998,35 @@ def profil(request):
     if not request.user.is_authenticated:
         return redirect("autentificare")
 
+    #  utilizator = request.user
+
+    # LABORATORUL 11 - TASK 1, CERINTA 2: versiune profil
+    versiune = cache.get_or_set(
+        f"versiune_profil_{request.user.pk}",
+        time.time_ns,
+        timeout=None
+    )
+
+    # # LABORATORUL 11 - TASK 1, CERINTA 2: memorare profil
+    # return cache_page(
+    #     60 * 60 * 24 * 5,
+    #     key_prefix=f"profil_{request.user.pk}_{versiune}"
+    # )(profil_cache)(request)
+
+    # LABORATORUL 11 - TASK 4: disponibilitate clienti
+    ora_inchidere = program_clienti(request)["ora_inchidere"]
+
+    # LABORATORUL 11 - TASK 1, CERINTA 2: memorare profil
+    return cache_page(
+        60 * 60 * 24 * 5,
+        key_prefix=f"profil_{request.user.pk}_{versiune}_{ora_inchidere}"
+    )(profil_cache)(request)
+
+
+# LABORATORUL 11 - TASK 1, CERINTA 2: diferentiere utilizatori
+@vary_on_cookie
+def profil_cache(request):
+
     utilizator = request.user
 
     # LABORATORUL 6 - TASK 2, CERINTA 5: date utilizator
@@ -2019,6 +2144,10 @@ def modificare_date(request):
 
         if formular.is_valid():
             formular.save()
+
+            # LABORATORUL 11 - TASK 1, CERINTA 2: invalidare profil
+            cache.delete(f"versiune_profil_{request.user.pk}")
+
             return redirect("profil")
 
     else:
@@ -2184,7 +2313,7 @@ def cumpara(request):
 
     if len(produse) != len(cos):
         return HttpResponse("Un produs nu mai exista.", status=400)
-    
+
     linii = []
     numar = 0
     total = 0
@@ -2209,7 +2338,7 @@ def cumpara(request):
         # LABORATORUL 10 - TASK 3, CERINTA 5: calcul totaluri
         numar += cantitate
         total += subtotal
-        
+
     # LABORATORUL 10 - TASK 3, CERINTA 2: inregistrare produse
     comanda = Comanda.objects.create(
         utilizator=client,
@@ -2223,7 +2352,7 @@ def cumpara(request):
             produs=linie["produs"],
             cantitate=linie["cantitate"]
         )
-        
+
     # LABORATORUL 10 - TASK 3, CERINTA 6: date factura
     continut = render_to_string("website_magazin/factura.html", {
         "comanda": comanda,
@@ -2233,10 +2362,10 @@ def cumpara(request):
         "numar": numar,
         "total": total
     })
-    
+
     # LABORATORUL 10 - TASK 3, CERINTA 3: generare pdf
     pdf = HTML(string=continut).write_pdf()
-    
+
     # LABORATORUL 10 - TASK 3, CERINTA 8: salvare factura
     folder = settings.BASE_DIR / "temporar-facturi" / client.username
 
@@ -2249,7 +2378,7 @@ def cumpara(request):
 
     with fisier.open("xb") as destinatie:
         destinatie.write(pdf)
-        
+
     # LABORATORUL 10 - TASK 3, CERINTA 3: trimitere factura
     email = EmailMultiAlternatives(
         subject="Factura KomfortSchuhe",
@@ -2268,3 +2397,46 @@ def cumpara(request):
         raise
 
     return HttpResponse("{}", content_type="application/json")
+
+
+# LABORATORUL 11 - TASK 2, CERINTA 3: acordare nota
+def acorda_nota(request, id_produs):
+
+    if not request.user.is_authenticated:
+        return redirect("autentificare")
+
+    # LABORATORUL 11 - TASK 2, CERINTA 3: preluare nota
+    nota = request.GET.get("nota")
+
+    # LABORATORUL 11 - TASK 2, CERINTA 4: validare nota
+    if nota not in ["1", "2", "3", "4", "5"]:
+        return HttpResponse("Nota invalida.", status=400)
+
+    # LABORATORUL 11 - TASK 2, CERINTA 5: verificare cumparare
+    detalii = DetaliuComanda.objects.filter(
+        comanda__utilizator=request.user,
+        produs_id=id_produs
+    )
+
+    if not detalii.exists():
+        return HttpResponse(
+            "Nu ati cumparat acest produs.",
+            status=403
+        )
+
+    # LABORATORUL 11 - TASK 2, CERINTA 5: salvare nota
+    obiect_nota, creat = Nota.objects.get_or_create(
+        utilizator=request.user,
+        produs_id=id_produs,
+        defaults={"nota": int(nota)}
+    )
+
+    if not creat:
+        return HttpResponse(
+            "Ati acordat deja o nota acestui produs."
+        )
+
+    # LABORATORUL 11 - TASK 2, CERINTA 6: oprire notificari
+    detalii.update(data_feedback=None)
+
+    return HttpResponse("Multumim pentru nota acordata!")

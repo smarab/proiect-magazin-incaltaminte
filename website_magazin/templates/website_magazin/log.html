@@ -4,5 +4,39 @@
 {% block continut %}
     <!-- LABORATORUL 2 - TASK 2, CERINTA 6: Pagina log cu footer comun -->
     <h2>Jurnalul accesarilor</h2>
+
     {{ continut|safe }}
+
+    {# LABORATORUL 11 - TASK 3: afisare comenzi #}
+    {% if debug and request.GET.sql == "true" %}
+
+        {% for accesare in accesari_sql %}
+
+            <h3>Accesarea {{ accesare.id }}</h3>
+
+            {% if accesare.comenzi_sql == None %}
+                <p>Comenzi SQL indisponibile.</p>
+            {% else %}
+
+                <p>Numar comenzi SQL: {{ accesare.comenzi_sql|length }}</p>
+
+                <ul>
+                    {% for q in accesare.comenzi_sql %}
+                        <li>
+                            Comanda: <i>{{ q.sql }}</i>
+                            <br>
+                            Durata: <b>{{ q.time }} secunde</b>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+            {% endif %}
+
+        {% endfor %}
+
+        {# LABORATORUL 11 - TASK 3: total comenzi #}
+        <p>Total comenzi SQL: {{ total_sql }}</p>
+
+    {% endif %}
+
 {% endblock %}

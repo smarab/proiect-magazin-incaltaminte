@@ -1,10 +1,16 @@
 {% extends "website_magazin/baza.html" %}
 {% load static %}
+{# LABORATORUL 11 - TASK 5: import taguri #}
+{% load taguri_custom %}
 
 <!-- LABORATORUL 2 - TASK 2, CERINTA 3: Template pentru pagina principala -->
 <!-- LABORATORUL 2 - TASK 2, CERINTA 7: Extinderea template-ului baza.html -->
 
 {% block continut %}
+
+    {# LABORATORUL 11 - TASK 5: produsul zilei #}
+    {% produsul_zilei %}
+
     <section id="prezentare">
         <h2>Prezentarea magazinului</h2>
         <p>KomfortSchuhe - Magazin online de incaltaminte sport pentru femei, dezvoltat folosind Python si Django</p>
@@ -46,5 +52,8 @@
 
         <script src="{% static 'website_magazin/js/oferta.js' %}"></script>
     {% endif %}
+
+    {# LABORATORUL 11 - TASK 7: produse vizualizate #}
+    {% ultimele_produse user %}
 
 {% endblock %}

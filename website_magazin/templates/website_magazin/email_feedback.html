@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Feedback produs</title>
+</head>
+
+<body>
+
+    <p>Salut, {{ utilizator.username }}!</p>
+
+    <p>Ce nota acorzi produsului {{ produs.nume }}?</p>
+
+    <!-- LABORATORUL 11 - TASK 2, CERINTA 2: stelute numerotate -->
+    {% for nota in note %}
+        <a href="{{ link }}?nota={{ nota }}"
+            style="display:inline-block; width:60px; text-decoration:none; text-align:left; white-space:nowrap;">
+
+            <span style="display:inline-block; width:0; font-size:60px; line-height:60px; vertical-align:middle; color:#ffbf00;">&#9733;</span><span style="display:inline-block; width:54px; text-align:center; font-size:16px; font-weight:bold; vertical-align:middle; color:black;">{{ nota }}</span>
+
+        </a>
+    {% endfor %}
+
+</body>
+</html>

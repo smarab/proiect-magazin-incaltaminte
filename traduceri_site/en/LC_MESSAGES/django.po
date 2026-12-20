@@ -1,0 +1,59 @@
+# LABORATORUL 11 - TASK 8: traduceri engleza
+msgid ""
+msgstr ""
+"Project-Id-Version: KomfortSchuhe\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 14:28+0200\n"
+"PO-Revision-Date: 2026-12-20 14:28+0200\n"
+"Last-Translator: KomfortSchuhe\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: website_magazin/templates/website_magazin/despre.html:14
+msgid "Romana"
+msgstr "Romanian"
+
+#: website_magazin/templates/website_magazin/despre.html:16
+msgid "Engleza"
+msgstr "English"
+
+#: website_magazin/templates/website_magazin/despre.html:25
+msgid "Incaltaminte sport pentru femei"
+msgstr "Women's sports footwear"
+
+#: website_magazin/templates/website_magazin/despre.html:29
+msgid "Brandurile noastre"
+msgstr "Our brands"
+
+#: website_magazin/templates/website_magazin/despre.html:34
+msgid "Brand"
+msgstr "Brand name"
+
+#: website_magazin/templates/website_magazin/despre.html:37
+msgid "Anul infiintarii"
+msgstr "Year established"
+
+#: website_magazin/templates/website_magazin/despre.html:45
+msgid "Ora locala"
+msgstr "Local time"
+
+#: website_magazin/templates/website_magazin/despre.html:48
+msgid "Fus orar"
+msgstr "Time zone"
+
+#: website_magazin/views.py:587
+msgid "Despre KomfortSchuhe"
+msgstr "About KomfortSchuhe"
+
+#: website_magazin/views.py:589
+msgid ""
+"KomfortSchuhe este un magazin online specializat in incaltaminte sport "
+"pentru femei. Ne propunem sa oferim produse care imbina confortul, "
+"functionalitatea si stilul."
+msgstr ""
+"KomfortSchuhe is an online store specialising in women's sports footwear. "
+"We aim to offer products that combine comfort, functionality and style."
