@@ -12,6 +12,8 @@
 </select>
 
 <!-- LABORATORUL 10 - TASK 2, CERINTA 1: afisare produse -->
+{# LABORATORUL 12 - ASPECT: tabel adaptabil #}
+<div class="tabel-cos">
 <table>
     <thead>
         <tr>
@@ -25,10 +27,13 @@
 
     <tbody id="produse-cos"></tbody>
 </table>
+</div>
 
 <!-- LABORATORUL 10 - TASK 2, CERINTA 2: totaluri cos -->
-<p>Pret total: <span id="total">0.00</span> lei</p>
-<p>Numar total de obiecte: <span id="numar">0</span></p>
+{# LABORATORUL 12 - ASPECT: evidentiere total #}
+<p><strong>Pret total: <span id="total">0.00</span> lei</strong></p>
+{# LABORATORUL 12 - ASPECT: denumire total #}
+<p>Numar total de produse: <span id="numar">0</span></p>
 
 <!-- LABORATORUL 10 - TASK 3, CERINTA 1: buton cumparare -->
 <button type="button" id="cumpara" data-csrf="{{ csrf_token }}">Cumpara</button>

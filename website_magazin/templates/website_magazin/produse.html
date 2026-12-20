@@ -33,9 +33,15 @@
     <h2>Produsele noastre</h2>
 {% endif %}
 
+{# LABORATORUL 12 - ASPECT: filtre retractabile #}
+<details class="filtre" {% if formular.errors %}open{% endif %}>
+    <summary><i class="fa-solid fa-filter" aria-hidden="true"></i> Filtreaza produsele</summary>
+
 <!-- LABORATORUL 5 - TASK 2, CERINTA 1: afisare formular -->
 <form method="get" novalidate>
-    {{ formular.as_p }}
+    <div class="campuri-filtre">
+        {{ formular.as_p }}
+    </div>
 
     <!-- LABORATORUL 5 - TASK 2, CERINTA 3: pastrare sortare -->
     {% if sort and coloana %}
@@ -59,6 +65,7 @@
         Reseteaza filtrele
     </a>
 </form>
+</details>
 
 <!-- LABORATORUL 4 - TASK QUERYSETS, CERINTA 5: Afisarea si eliminarea tagurilor active -->
 {% if taguri_active %}

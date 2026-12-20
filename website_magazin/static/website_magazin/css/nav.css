@@ -319,3 +319,209 @@ footer p {
     flex: 1;
     text-align: center;
 }
+
+
+/* LABORATORUL 12 - ASPECT: panou filtre */
+.filtre {
+    margin: 20px 0;
+    background: white;
+    border-radius: 6px;
+}
+
+.filtre summary, .filtre button, #cumpara, #produse-cos button {
+    background: #26374a;
+    color: white;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.filtre summary:hover, .filtre button:hover, #cumpara:hover, #produse-cos button:hover {
+    background: #40556d;
+}
+
+.filtre form {
+    padding: 16px;
+}
+
+.filtre a {
+    display: inline-block;
+    margin: 8px;
+    color: #26374a;
+}
+
+/* LABORATORUL 12 - ASPECT: campuri filtre */
+.campuri-filtre {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.campuri-filtre p {
+    margin: 0;
+}
+
+.campuri-filtre .errorlist {
+    grid-column: 1 / -1;
+    color: #a12020;
+    margin: 0;
+}
+
+.campuri-filtre input, .campuri-filtre select, #ordine {
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid #909aa5;
+    border-radius: 5px;
+    font: inherit;
+}
+
+.campuri-filtre input, .campuri-filtre select {
+    width: 100%;
+    margin-top: 5px;
+}
+
+/* LABORATORUL 12 - ASPECT: filtre responsive */
+@media (max-width: 1024px) {
+    .campuri-filtre {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .campuri-filtre {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* LABORATORUL 12 - ASPECT: tabel cos */
+.tabel-cos {
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+.tabel-cos table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.tabel-cos th, .tabel-cos td {
+    padding: 14px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+    white-space: nowrap;
+}
+
+.tabel-cos th {
+    background: #26374a;
+    color: white;
+}
+
+.tabel-cos a {
+    color: #26374a;
+}
+
+/* LABORATORUL 12 - ASPECT: butoane cos */
+#produse-cos button {
+    padding: 6px 12px;
+}
+
+#produse-cos button:last-child {
+    background: #ad2424;
+}
+
+#produse-cos button:last-child:hover {
+    background: #861919;
+}
+
+/* LABORATORUL 12 - ASPECT: formular contact */
+#formular-contact {
+    max-width: 700px;
+    margin: 20px auto;
+    padding: 20px;
+    box-sizing: border-box;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+#formular-contact > div {
+    margin-bottom: 16px;
+}
+
+#formular-contact label {
+    font-weight: bold;
+}
+
+/* LABORATORUL 12 - ASPECT: campuri contact */
+#formular-contact input:not([type="checkbox"], [type="hidden"]),
+#formular-contact select,
+#formular-contact textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 6px 0;
+    padding: 9px;
+    border: 1px solid #909aa5;
+    border-radius: 5px;
+    font: inherit;
+}
+
+#formular-contact textarea {
+    min-height: 160px;
+    resize: vertical;
+}
+
+#formular-contact small, #contor-cnp {
+    color: #505962;
+}
+
+#formular-contact .errorlist {
+    color: #a12020;
+}
+
+/* LABORATORUL 12 - ASPECT: campuri alaturate */
+@media (min-width: 601px) {
+    #formular-contact > div:has(#id_nume),
+    #formular-contact > div:has(#id_email) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px;
+    }
+
+    #formular-contact label[for="id_prenume"],
+    #formular-contact label[for="id_confirmare_email"] {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    #formular-contact small {
+        grid-column: 2;
+    }
+}
+
+/* LABORATORUL 12 - ASPECT: butoane contact */
+#formular-contact button {
+    background: #26374a;
+    color: white;
+    padding: 10px 16px;
+    margin-top: 6px;
+    border: none;
+    border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
+}
+
+#formular-contact button[type="reset"] {
+    background: #e5e5e5;
+    color: #26374a;
+}
+
+#formular-contact button:disabled {
+    background: #d3d7dc;
+    color: #424a53;
+    cursor: not-allowed;
+}

@@ -8,7 +8,8 @@
             <strong class="stoc-limitat">Indisponibil</strong>
         </p>
     {% elif produs.stoc < STOC_MIN %}
-        <p class="stoc-limitat">Stoc limitat: {{ produs.stoc }} bucati</p>
+        {# LABORATORUL 12 - ASPECT: afisare stoc #}
+        <p class="stoc-limitat">Stoc limitat: {{ produs.stoc }} {% if produs.stoc == 1 %}bucata{% else %}bucati{% endif %}</p>
     {% else %}
         <p>Stoc: {{ produs.stoc }}</p>
     {% endif %}

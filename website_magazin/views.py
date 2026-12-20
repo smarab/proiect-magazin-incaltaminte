@@ -2410,7 +2410,11 @@ def acorda_nota(request, id_produs):
 
     # LABORATORUL 11 - TASK 2, CERINTA 4: validare nota
     if nota not in ["1", "2", "3", "4", "5"]:
-        return HttpResponse("Nota invalida.", status=400)
+        # LABORATORUL 12 - ASPECT: nota invalida
+        return render(request, "website_magazin/pagina.html", {
+            "titlu": "Acordare nota",
+            "descriere": "Nota invalida."
+        }, status=400)
 
     # LABORATORUL 11 - TASK 2, CERINTA 5: verificare cumparare
     detalii = DetaliuComanda.objects.filter(
@@ -2419,10 +2423,11 @@ def acorda_nota(request, id_produs):
     )
 
     if not detalii.exists():
-        return HttpResponse(
-            "Nu ati cumparat acest produs.",
-            status=403
-        )
+        # LABORATORUL 12 - ASPECT: produs necumparat
+        return render(request, "website_magazin/pagina.html", {
+            "titlu": "Acordare nota",
+            "descriere": "Nu ati cumparat acest produs."
+        }, status=403)
 
     # LABORATORUL 11 - TASK 2, CERINTA 5: salvare nota
     obiect_nota, creat = Nota.objects.get_or_create(
@@ -2432,11 +2437,17 @@ def acorda_nota(request, id_produs):
     )
 
     if not creat:
-        return HttpResponse(
-            "Ati acordat deja o nota acestui produs."
-        )
+        # LABORATORUL 12 - ASPECT: nota existenta
+        return render(request, "website_magazin/pagina.html", {
+            "titlu": "Acordare nota",
+            "descriere": "Ati acordat deja o nota acestui produs."
+        })
 
     # LABORATORUL 11 - TASK 2, CERINTA 6: oprire notificari
     detalii.update(data_feedback=None)
 
-    return HttpResponse("Multumim pentru nota acordata!")
+    # LABORATORUL 12 - ASPECT: confirmare nota
+    return render(request, "website_magazin/pagina.html", {
+        "titlu": "Acordare nota",
+        "descriere": "Multumim pentru nota acordata!"
+    })
