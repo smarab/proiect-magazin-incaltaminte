@@ -119,16 +119,36 @@ footer p {
     object-fit: contain;
 }
 
-/* Grid */
+/* LABORATORUL 12 - ASPECT: grila produse */
 .lista-produse {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(var(--coloane, 3), minmax(0, 1fr));
     gap: 20px;
     padding: 20px;
 }
 
+/* LABORATORUL 12 - ASPECT: produse tableta */
+@media (max-width: 1024px) {
+    .lista-produse {
+        grid-template-columns: repeat(min(2, var(--coloane, 3)), minmax(0, 1fr));
+    }
+}
+
+/* LABORATORUL 12 - ASPECT: produse telefon */
+@media (max-width: 600px) {
+    .lista-produse {
+        grid-template-columns: 1fr;
+        padding: 0;
+    }
+
+    .paginare {
+        flex-wrap: wrap;
+    }
+}
+
 /* Chenare */
 .produs {
+    overflow-wrap: anywhere;
     border: 1px solid #cccccc;
     border-radius: 10px;
     padding: 20px;

@@ -163,7 +163,8 @@
 
 {% comment %} <div class="lista-produse"> {% endcomment %}
 <!-- LABORATORUL 5 - TASK 2, CERINTA 8: grid dinamic produse -->
-<div class="lista-produse" style="display: grid; grid-template-columns: repeat({{ nr_coloane }}, minmax(0, 1fr));">
+{# LABORATORUL 12 - ASPECT: coloane selectate #}
+<div class="lista-produse" style="--coloane: {{ nr_coloane }};">
 
     {% for produs in produse %}
 
