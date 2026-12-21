@@ -190,22 +190,25 @@ logger_critical = logging.getLogger('website_magazin.critical')
 # LABORATORUL 1 - CERINTA 2: Pagina principala
 def index(request):
     # LABORATORUL 1 - CERINTA 4: Crearea accesarilor
-    url = request.build_absolute_uri() # LABORATORUL 1 - CERINTA 6: Obtinere URL absolut
+    # url = request.build_absolute_uri() # LABORATORUL 1 - CERINTA 6: Obtinere URL absolut
 
     # LABORATORUL 1 - CERINTA 4: Varianta initiala
     # ip_client = request.META.get("REMOTE_ADDR")
     # LABORATORUL 1 - CERINTA 8: Obtinere IP prin middleware
-    ip_client = request.ip_client
+    # ip_client = request.ip_client
 
-    parametri = request.GET.dict()
+    # parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
     # LABORATORUL 11 - TASK 3: asociere accesare
-    accesare = request.accesare = Accesare.objects.create(
-        url=url,
-        ip_client=ip_client,
-        parametri=parametri
-    )
+    # accesare = request.accesare = Accesare.objects.create(
+    #     url=url,
+    #     ip_client=ip_client,
+    #     parametri=parametri
+    # )
+
+    # LABORATORUL 12 - ASPECT: accesare din middleware
+    accesare = request.accesare
 
     # LABORATORUL 1 - CERINTA 9: Afisarea accesarii in consola
     print(accesare)
@@ -217,22 +220,25 @@ def index(request):
 def info(request):
 
     # LABORATORUL 1 - CERINTA 4: Crearea accesarilor
-    url = request.build_absolute_uri() # LABORATORUL 1 - CERINTA 6: Obtinere URL absolut
+    # url = request.build_absolute_uri() # LABORATORUL 1 - CERINTA 6: Obtinere URL absolut
 
     # LABORATORUL 1 - CERINTA 4: Varianta initiala
     # ip_client = request.META.get("REMOTE_ADDR")
     # LABORATORUL 1 - CERINTA 8: Obtinere IP prin middleware
-    ip_client = request.ip_client
+    # ip_client = request.ip_client
 
-    parametri = request.GET.dict()
+    # parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
     # LABORATORUL 11 - TASK 3: asociere accesare
-    accesare = request.accesare = Accesare.objects.create(
-        url=url,
-        ip_client=ip_client,
-        parametri=parametri
-    )
+    # accesare = request.accesare = Accesare.objects.create(
+    #     url=url,
+    #     ip_client=ip_client,
+    #     parametri=parametri
+    # )
+
+    # LABORATORUL 12 - ASPECT: accesare din middleware
+    accesare = request.accesare
 
     # LABORATORUL 1 - CERINTA 9: Afisarea accesarii in consola
     print(accesare)
@@ -302,18 +308,18 @@ def info(request):
 def log(request):
 
     # LABORATORUL 2 - TASK 1, CERINTA 1: inregistrare accesare
-    url = request.build_absolute_uri()
+    # url = request.build_absolute_uri()
 
-    parametri = request.GET.dict()
-    ip_client = request.ip_client
+    # parametri = request.GET.dict()
+    # ip_client = request.ip_client
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
     # LABORATORUL 11 - TASK 3: asociere accesare
-    accesare = request.accesare = Accesare.objects.create(
-        url=url,
-        ip_client=ip_client,
-        parametri=parametri
-    )
+    # accesare = request.accesare = Accesare.objects.create(
+    #     url=url,
+    #     ip_client=ip_client,
+    #     parametri=parametri
+    # )
 
     # LABORATORUL 8, TASK 2, CERINTA 4 - verificare grup
     if not request.user.is_authenticated or not request.user.groups.filter(name="Administratori_site").exists():
@@ -423,7 +429,10 @@ def log(request):
             continut += str(accesare).replace("\n", "<br>") + "<hr>"
 
     if request.GET.get("accesari") == "nr":
-        continut += f"<section><h2>Numar total de accesari</h2><p>{len(accesari)}</p></section>"
+        # continut += f"<section><h2>Numar total de accesari</h2><p>{len(accesari)}</p></section>"
+        # LABORATORUL 12 - ASPECT: accesari curente
+        total = Accesare.objects.filter(data__gte=request.pornire_server).count()
+        continut += f"<section><h2>Numar total de accesari</h2><p>{total}</p></section>"
 
     # LABORATORUL 2 - TASK 1, CERINTA 3: Detaliile accesarilor si parametrii cererii
     if request.GET.get("accesari") == "detalii":
@@ -475,12 +484,21 @@ def log(request):
         continut += "</table>"
 
     # LABORATORUL 2 - TASK 1, CERINTA 5: Pagina cea mai accesata si cea mai putin
+    # numar_accesari = {
+    # "/": 0,
+    # "/info": 0,
+    # "/log": 0,
+    # "/istoric": 0,
+    # "/despre": 0
+    # }
+
+    # LABORATORUL 12 - ASPECT: statistici accesari
     numar_accesari = {
-    "/": 0,
-    "/info": 0,
-    "/log": 0,
-    "/istoric": 0,
-    "/despre": 0
+        "/aplicatie/": 0,
+        "/aplicatie/info": 0,
+        "/aplicatie/log": 0,
+        "/aplicatie/istoric": 0,
+        "/aplicatie/despre": 0
     }
 
     for accesare in accesari:
@@ -531,17 +549,17 @@ def log(request):
 
 # LABORATORUL 2 - TASK 1, CERINTA 5: Paginile istoric si despre
 def istoric(request):
-    url = request.build_absolute_uri()
-    ip_client = request.ip_client
-    parametri = request.GET.dict()
+    # url = request.build_absolute_uri()
+    # ip_client = request.ip_client
+    # parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
     # LABORATORUL 11 - TASK 3: asociere accesare
-    accesare = request.accesare = Accesare.objects.create(
-        url=url,
-        ip_client=ip_client,
-        parametri=parametri
-    )
+    # accesare = request.accesare = Accesare.objects.create(
+    #     url=url,
+    #     ip_client=ip_client,
+    #     parametri=parametri
+    # )
 
     # LABORATORUL 2 - TASK 2, CERINTA 6: Afisarea paginii istoric cu footer comun
     return render(request, "website_magazin/pagina.html", {
@@ -551,17 +569,17 @@ def istoric(request):
 
 
 def despre(request):
-    url = request.build_absolute_uri()
-    ip_client = request.ip_client
-    parametri = request.GET.dict()
+    # url = request.build_absolute_uri()
+    # ip_client = request.ip_client
+    # parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
     # LABORATORUL 11 - TASK 3: asociere accesare
-    accesare = request.accesare = Accesare.objects.create(
-        url=url,
-        ip_client=ip_client,
-        parametri=parametri
-    )
+    # accesare = request.accesare = Accesare.objects.create(
+    #     url=url,
+    #     ip_client=ip_client,
+    #     parametri=parametri
+    # )
 
     # return HttpResponse("""
     #     <h1>Despre KomfortSchuhe</h1>
@@ -596,17 +614,17 @@ def despre(request):
 
 # LABORATORUL 2 - TASK 1, CERINTA 5: Afisarea detaliilor unei accesari dupa ID
 def detalii_accesare(request, id):
-    url = request.build_absolute_uri()
-    ip_client = request.ip_client
-    parametri = request.GET.dict()
+    # url = request.build_absolute_uri()
+    # ip_client = request.ip_client
+    # parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
     # LABORATORUL 11 - TASK 3: asociere accesare
-    accesare = request.accesare = Accesare.objects.create(
-        url=url,
-        ip_client=ip_client,
-        parametri=parametri
-    )
+    # accesare = request.accesare = Accesare.objects.create(
+    #     url=url,
+    #     ip_client=ip_client,
+    #     parametri=parametri
+    # )
 
     id = int(id)
 
@@ -643,17 +661,17 @@ def detalii_accesare(request, id):
 
 # LABORATORUL 2 - TASK 2, CERINTA 4: Pagini care vor fi implementate ulterior
 def pagina_in_constructie(request):
-    url = request.build_absolute_uri()
-    ip_client = request.ip_client
-    parametri = request.GET.dict()
+    # url = request.build_absolute_uri()
+    # ip_client = request.ip_client
+    # parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
     # LABORATORUL 11 - TASK 3: asociere accesare
-    accesare = request.accesare = Accesare.objects.create(
-        url=url,
-        ip_client=ip_client,
-        parametri=parametri
-    )
+    # accesare = request.accesare = Accesare.objects.create(
+    #     url=url,
+    #     ip_client=ip_client,
+    #     parametri=parametri
+    # )
 
     # # LABORATORUL 2 - TASK 2, CERINTA 6: Footer comun pentru paginile temporare
     # return render(request, "website_magazin/pagina.html", {
@@ -667,17 +685,17 @@ def pagina_in_constructie(request):
 # def produse(request):
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Reutilizarea functiei pentru paginile categoriilor
 def produse(request, nume_categorie=None):
-    url = request.build_absolute_uri()
-    ip_client = request.ip_client
-    parametri = request.GET.dict()
+    # url = request.build_absolute_uri()
+    # ip_client = request.ip_client
+    # parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
     # LABORATORUL 11 - TASK 3: asociere accesare
-    accesare = request.accesare = Accesare.objects.create(
-        url=url,
-        ip_client=ip_client,
-        parametri=parametri
-    )
+    # accesare = request.accesare = Accesare.objects.create(
+    #     url=url,
+    #     ip_client=ip_client,
+    #     parametri=parametri
+    # )
 
     # LABORATOR 7 - TASK 4 - DEBUG: parametri afisare produse
     logger_debug.debug(
@@ -702,7 +720,14 @@ def produse(request, nume_categorie=None):
     # # LABORATORUL 4 - TASK QUERYSETS, CERINTA 7: Identificarea categoriei si filtrarea produselor
     categorie = None
     if nume_categorie is not None:
-        categorie = Categorie.objects.get(nume=nume_categorie)
+        # categorie = Categorie.objects.get(nume=nume_categorie)
+        # LABORATORUL 12 - ASPECT: verificare categorie
+        categorie = Categorie.objects.filter(nume=nume_categorie).first()
+        if categorie is None:
+            return render(request, "website_magazin/pagina.html", {
+                "titlu": "Categorie inexistenta",
+                "descriere": "Categoria cautata nu exista."
+            }, status=404)
         lista_produse = lista_produse.filter(categorie=categorie)
 
 
@@ -960,17 +985,17 @@ def produse(request, nume_categorie=None):
 
 # LABORATORUL 4 - TASK QUERYSETS, CERINTA 2: Afisarea produsului individual
 def detalii_produs(request, id_produs):
-    url = request.build_absolute_uri()
-    ip_client = request.ip_client
-    parametri = request.GET.dict()
+    # url = request.build_absolute_uri()
+    # ip_client = request.ip_client
+    # parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
     # LABORATORUL 11 - TASK 3: asociere accesare
-    accesare = request.accesare = Accesare.objects.create(
-        url=url,
-        ip_client=ip_client,
-        parametri=parametri
-    )
+    # accesare = request.accesare = Accesare.objects.create(
+    #     url=url,
+    #     ip_client=ip_client,
+    #     parametri=parametri
+    # )
 
     # produs = Produs.objects.get(id_produs=id_produs)
     # Produse inexistente
@@ -1058,17 +1083,17 @@ def initializeaza_foldere_mesaje():
 def contact(request):
 
     # LABORATORUL 1 - CERINTA 4: inregistrare accesare
-    url = request.build_absolute_uri()
+    # url = request.build_absolute_uri()
     ip_client = request.ip_client
-    parametri = request.GET.dict()
+    # parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
     # LABORATORUL 11 - TASK 3: asociere accesare
-    accesare = request.accesare = Accesare.objects.create(
-        url=url,
-        ip_client=ip_client,
-        parametri=parametri
-    )
+    # accesare = request.accesare = Accesare.objects.create(
+    #     url=url,
+    #     ip_client=ip_client,
+    #     parametri=parametri
+    # )
 
     # LABORATORUL 5 - TASK 3, CERINTA 1: preluare formular
     if request.method == "POST":
@@ -1285,17 +1310,17 @@ def promotii(request):
 
 # LABORATORUL 5 - TASK 3, CERINTA 5.e: afisare mesaje
 def mesaje(request):
-    url = request.build_absolute_uri()
-    ip_client = request.ip_client
-    parametri = request.GET.dict()
+    # url = request.build_absolute_uri()
+    # ip_client = request.ip_client
+    # parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
     # LABORATORUL 11 - TASK 3: asociere accesare
-    accesare = request.accesare = Accesare.objects.create(
-        url=url,
-        ip_client=ip_client,
-        parametri=parametri
-    )
+    # accesare = request.accesare = Accesare.objects.create(
+    #     url=url,
+    #     ip_client=ip_client,
+    #     parametri=parametri
+    # )
 
     departament = request.GET.get("departament")
     data = request.GET.get("data")
@@ -1357,17 +1382,17 @@ def adaugare_produs(request):
         )
 
     # LABORATORUL 1 - CERINTA 4: inregistrare accesare
-    url = request.build_absolute_uri()
-    ip_client = request.ip_client
-    parametri = request.GET.dict()
+    # url = request.build_absolute_uri()
+    # ip_client = request.ip_client
+    # parametri = request.GET.dict()
 
     # LABORATORUL 9 - TASK 4 - salvare accesare persistenta
     # LABORATORUL 11 - TASK 3: asociere accesare
-    accesare = request.accesare = Accesare.objects.create(
-        url=url,
-        ip_client=ip_client,
-        parametri=parametri
-    )
+    # accesare = request.accesare = Accesare.objects.create(
+    #     url=url,
+    #     ip_client=ip_client,
+    #     parametri=parametri
+    # )
 
     # LABORATORUL 5 - TASK 4, CERINTA 1: preluare formular
     if request.method == "POST":
@@ -2000,6 +2025,10 @@ def profil(request):
 
     #  utilizator = request.user
 
+    # LABORATORUL 12 - ASPECT: afisare notificari
+    if messages.get_messages(request):
+        return profil_cache(request)
+
     # LABORATORUL 11 - TASK 1, CERINTA 2: versiune profil
     versiune = cache.get_or_set(
         f"versiune_profil_{request.user.pk}",
@@ -2185,7 +2214,14 @@ def modificare_date(request):
 # LABORATOR 7 - TASK 1 - CERINTA 5, 6, 7 - confirmare email
 def confirma_mail(request, cod):
 
-    utilizator = Utilizator.objects.get(cod=cod)
+    # utilizator = Utilizator.objects.get(cod=cod)
+    # LABORATORUL 12 - ASPECT: verificare cod
+    utilizator = Utilizator.objects.filter(cod=cod).first()
+    if utilizator is None:
+        return render(request, "website_magazin/pagina.html", {
+            "titlu": "Confirmare email",
+            "descriere": "Linkul de confirmare nu mai este valabil."
+        }, status=400)
 
     # LABORATOR 7 - TASK 1 - CERINTA 7 - verificare confirmare
     if utilizator.email_confirmat:
