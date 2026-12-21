@@ -438,7 +438,9 @@ def log(request):
     if request.GET.get("accesari") == "detalii":
         continut += "<ul>"
 
-        for accesare in accesari:
+        # for accesare in accesari:
+        # LABORATORUL 12 - ASPECT: detalii filtrate
+        for accesare in accesari_de_afisat:
             continut += f"<li>{accesare.calculeaza_data()}</li>"
 
         continut += "</ul>"

@@ -55,7 +55,9 @@ class Middleware:
             request.accesare = Accesare.objects.create(
                 url=url,
                 ip_client=request.ip_client,
-                parametri=request.GET.dict()
+                # parametri=request.GET.dict()
+                # LABORATORUL 12 - ASPECT: parametri repetati
+                parametri=dict(request.GET.lists())
             )
 
         response = self.get_response(request)

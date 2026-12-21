@@ -41,7 +41,9 @@ from .models import (
 admin.site.site_title = "KomfortSchuhe Admin"
 admin.site.site_header = "KomfortSchuhe - Panou de administrare"
 admin.site.index_title = "Administrarea magazinului online KomfortSchuhe"
-admin.site.site_url = "/magazin/"
+# admin.site.site_url = "/magazin/"
+# LABORATORUL 12 - ASPECT: pagina principala
+admin.site.site_url = "/aplicatie/"
 
 @admin.register(Categorie)
 class CategorieAdmin(admin.ModelAdmin):

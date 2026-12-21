@@ -9,6 +9,8 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 # LABORATORUL 9 - TASK 4 - import parsare url
 from urllib.parse import urlparse
+# LABORATORUL 12 - ASPECT: import parse_qsl
+from urllib.parse import parse_qsl
 
 
 # LABORATORUL 6 - TASK 2 - CERINTA 2 - model utilizator
@@ -808,7 +810,20 @@ class Accesare(models.Model):
 
     # LABORATORUL 1 - CERINTA 5: Lista parametrilor
     def lista_parametri(self):
-        return list(self.parametri.items())
+        # return list(self.parametri.items())
+        # LABORATORUL 12 - ASPECT: lista parametrilor
+        query = urlparse(self.url).query
+        if query:
+            parametri = parse_qsl(query, keep_blank_values=True)
+            return [(nume, valoare or None) for nume, valoare in parametri]
+
+        lista = []
+        for nume, valori in self.parametri.items():
+            if not isinstance(valori, list):
+                valori = [valori]
+            for valoare in valori:
+                lista.append((nume, valoare or None))
+        return lista
 
     # LABORATORUL 1 - CERINTA 6: URL complet
     def string_url(self):
